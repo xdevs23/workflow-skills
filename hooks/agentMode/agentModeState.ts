@@ -1,7 +1,12 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
-import { ofRunningSession, ofSession, updateOfSession } from '../sessionBoundState'
+import {
+  ofRunningSession,
+  ofSession,
+  updateOfSession,
+  updateOfStartingSession,
+} from '../sessionBoundState'
 import { RecordOutcome } from '../sessionRecord'
 import type { FailedRecordRead } from '../sessionRecord'
 import { takeSetting } from '../settingNotes'
@@ -17,11 +22,23 @@ const sessionAgentMode = atom({ plugin: 'workflow-skills', key: 'sessionAgentMod
 /** `isRecordRead` holds once the mode was read from the record of the session, or set. */
 export type SessionAgentMode = SettingOfSession<AgentMode> & { isRecordRead: boolean }
 
+type OwnStateWrite = (
+  change: (own: SessionAgentMode) => SessionAgentMode,
+) => Promise<SessionAgentMode | null>
+
+/**
+ * Starts the state of the conversation of the session `sessionId`, which a classic SessionStart
+ * hook starts, and reads its agent mode as `loadAgentModeIntoState` does.
+ */
 export async function startConversationState(
   $: EngineInterface,
+  sessionId: string,
   readByModel: AgentMode | null,
-): Promise<void> {
-  await changeOwnState($, await $.session.id(), own => ({ ...own, readByModel }))
+): Promise<FailedRecordRead | undefined> {
+  const write = writeOfStartingSession($, sessionId)
+  await write(own => ({ ...own, readByModel }))
+
+  return loadAgentMode($, sessionId, write)
 }
 
 export async function readAgentModeInState($: EngineInterface): Promise<AgentMode> {
@@ -38,6 +55,15 @@ export async function loadAgentModeIntoState(
   $: EngineInterface,
 ): Promise<FailedRecordRead | undefined> {
   const sessionId = await $.session.id()
+
+  return loadAgentMode($, sessionId, writeOfRunningSession($, sessionId))
+}
+
+async function loadAgentMode(
+  $: EngineInterface,
+  sessionId: string,
+  write: OwnStateWrite,
+): Promise<FailedRecordRead | undefined> {
   if (ofSession(await read($, sessionAgentMode), sessionId)?.isRecordRead === true) {
     return undefined
   }
@@ -46,7 +72,7 @@ export async function loadAgentModeIntoState(
     return loaded
   }
   // A set while the record was read has written the newer mode already.
-  await changeOwnState($, sessionId, own =>
+  await write(own =>
     own.isRecordRead ? own : { ...own, setting: loaded.value, isRecordRead: true },
   )
 
@@ -58,7 +84,7 @@ export async function setAgentModeInState(
   sessionId: string,
   mode: AgentMode,
 ): Promise<void> {
-  await changeOwnState($, sessionId, own => ({ ...own, setting: mode, isRecordRead: true }))
+  await writeOfRunningSession($, sessionId)(own => ({ ...own, setting: mode, isRecordRead: true }))
 }
 
 export function takeUnreadAgentMode(
@@ -81,18 +107,25 @@ export function takeEveryAgentMode(
   )
 }
 
-function changeOwnState(
-  $: EngineInterface,
-  sessionId: string,
-  change: (own: SessionAgentMode) => SessionAgentMode,
-): Promise<SessionAgentMode | null> {
-  return updateOfSession<SessionAgentMode>(
-    $,
-    sessionId,
-    own =>
-      change(
-        own ?? { sessionId, setting: DEFAULT_AGENT_MODE, readByModel: null, isRecordRead: false },
-      ),
-    inState => update($, sessionAgentMode, inState),
-  )
+function writeOfRunningSession($: EngineInterface, sessionId: string): OwnStateWrite {
+  return change =>
+    updateOfSession<SessionAgentMode>(
+      $,
+      sessionId,
+      own => change(own ?? newSessionAgentMode(sessionId)),
+      inState => update($, sessionAgentMode, inState),
+    )
+}
+
+function writeOfStartingSession($: EngineInterface, sessionId: string): OwnStateWrite {
+  return change =>
+    updateOfStartingSession<SessionAgentMode>(
+      sessionId,
+      own => change(own ?? newSessionAgentMode(sessionId)),
+      inState => update($, sessionAgentMode, inState),
+    )
+}
+
+function newSessionAgentMode(sessionId: string): SessionAgentMode {
+  return { sessionId, setting: DEFAULT_AGENT_MODE, readByModel: null, isRecordRead: false }
 }

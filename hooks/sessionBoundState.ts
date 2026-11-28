@@ -41,6 +41,20 @@ export async function updateOfSession<T extends OfSession>(
   if (!(await isSessionRunning($, sessionId))) {
     return null
   }
+
+  return updateOfStartingSession(sessionId, change, apply)
+}
+
+/**
+ * Replaces the value of the session `sessionId` as `updateOfSession` does, also before that session
+ * runs. A /resume, /clear or fork runs the classic SessionStart hooks of the session it switches
+ * to, named by their `session_id`, while `$.session.id()` still answers the session it leaves.
+ */
+export async function updateOfStartingSession<T extends OfSession>(
+  sessionId: string,
+  change: (own: T | null) => T | null,
+  apply: (changeInState: (inState: T | null) => T | null) => Promise<T | null>,
+): Promise<T | null> {
   const inState = await apply(inState => {
     const own = ofSession(inState, sessionId)
     const changed = change(own)

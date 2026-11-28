@@ -5,10 +5,10 @@ import { EVERY_EVENT } from '../everyEvent'
 import type { EveryEvent } from '../everyEvent'
 import { showFailure } from '../failureToast'
 import type { PromptFooter } from '../promptFooter'
+import type { FailedRecordRead } from '../sessionRecord'
 import { CONVERSATION_STARTS } from '../sessionSources'
 import { AGENT_MODE_LABEL, drawAgentModeLabel } from './agentModeFooterLabel'
 import { AGENT_MODE_SECTION, DEFAULT_AGENT_MODE } from './agentModeNames'
-import type { AgentMode } from './agentModeNames'
 import { loadAgentModeIntoState, startConversationState } from './agentModeState'
 import { AGENT_MODE, describeAgentModeNotRead } from './agentModeTexts'
 
@@ -25,31 +25,23 @@ export function registerAgentMode(on: On, footer: PromptFooter): void {
   // The system prompt contains the default mode for a conversation without a note on the mode.
   for (const { source, isEmpty } of CONVERSATION_STARTS) {
     on('classic.SessionStart', { source }, async ($, e, next) => {
-      await startConversation($, isEmpty ? DEFAULT_AGENT_MODE : null)
+      const modeReadByModel = isEmpty ? DEFAULT_AGENT_MODE : null
+      showFailedRead($, await startConversationState($, e.session_id, modeReadByModel))
 
       return next(e)
     })
   }
 }
 
-async function startConversation(
-  $: EngineInterface,
-  modeReadByModel: AgentMode | null,
-): Promise<void> {
-  await startConversationState($, modeReadByModel)
-  await loadAgentModeShowingFailure($)
-}
-
 const loadAgentModeAtTurnStart: MatchedHook<'turn.start', EveryEvent> = async ($, e, next) => {
   if (isMainConversation(e)) {
-    await loadAgentModeShowingFailure($)
+    showFailedRead($, await loadAgentModeIntoState($))
   }
 
   return next(e)
 }
 
-async function loadAgentModeShowingFailure($: EngineInterface): Promise<void> {
-  const failed = await loadAgentModeIntoState($)
+function showFailedRead($: EngineInterface, failed: FailedRecordRead | undefined): void {
   if (failed !== undefined) {
     showFailure($, describeAgentModeNotRead(failed))
   }
