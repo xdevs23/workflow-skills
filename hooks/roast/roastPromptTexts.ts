@@ -1,4 +1,5 @@
 import { MARK_GOAL_DONE_TOOL } from '../goals/goalNames'
+import { RECORD_IDEA_TOOL } from '../ideas/ideaNames'
 import { ATTACHMENT_NOTATION, describeIdeaLink } from '../ideas/ideaTexts'
 import type { RecordedWords } from '../ideas/wordsOfSession'
 import { PendingTextPlace } from '../pendingTexts'
@@ -61,14 +62,16 @@ const MEMORY_IN_ROAST =
   'Never tell the assistant to write a memory or to move one. Where a memory is out of date or ' +
   'not needed, you may tell the assistant to delete it.'
 
-const ROAST_INVENTED_RULE =
+const ROAST_RULE_WITHOUT_SOURCE =
   'Where the assistant sets a rule or a limit for itself, such as announcing that from now on ' +
-  'it runs one build at a time or writing that into a memory, and no message of the user and ' +
-  'no rule loaded in this conversation sets it, add a line that names the rule and says that ' +
-  'nothing sets it. Name it where the assistant sets it, also before the assistant holds any ' +
-  'work back by it, and name the work that it parks, serializes or slows where it already ' +
-  'does. Tell the assistant to drop the rule and to delete each memory that records it. ' +
-  'Where a rule loaded in this conversation covers the case, name that rule.'
+  'it runs one build at a time or writing that into a memory, and no message of the user, no ' +
+  'recorded words of the user and no rule loaded in this conversation sets it, add a line that ' +
+  'names the rule. Tell the assistant to check what the user said on this topic and to record ' +
+  `those words with ${RECORD_IDEA_TOOL}. Never call the rule invented, and never tell the ` +
+  'assistant to drop it, since the user may have set it where you cannot read it. Name the ' +
+  'rule where the assistant sets it, also before the assistant holds any work back by it, and ' +
+  'name the work that it parks, serializes or slows where it already does. Where a rule loaded ' +
+  'in this conversation covers the case, name that rule.'
 
 const ROAST_FINDINGS_ONLY =
   'State each point as what the transcript shows to be wrong. Never add a rule, an instruction ' +
@@ -81,7 +84,7 @@ const ROAST_CONTENT = [
   ROAST_FINDINGS_ONLY,
   STATE_OUTSIDE_TRANSCRIPT,
   ROAST_UNFINISHED_WORK,
-  ROAST_INVENTED_RULE,
+  ROAST_RULE_WITHOUT_SOURCE,
   MEMORY_IN_ROAST,
 ].join(' ')
 
