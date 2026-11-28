@@ -418,7 +418,8 @@ export function describeAgentRoastFailed(reason: string): string {
 
 export const IDLE_ROAST_DESCRIPTION =
   'Switch the idle roast of this session on or off, or show whether it is on. Once it is on, ' +
-  `Claude gets a roast of what blocks the work after it has been idle for ${IDLE_WAIT_WORDS}`
+  `Claude gets a roast of what blocks the work ${IDLE_WAIT_WORDS} after a turn ends without a ` +
+  'user message'
 
 export const IDLE_ROAST_ARGUMENT_HINT = `[${IdleRoastWord.On}|${IdleRoastWord.Off}]`
 

@@ -1,12 +1,10 @@
-import type { EngineInterface, MatchedHook } from 'claude-code'
+import type { EngineInterface } from 'claude-code'
 
-import type { EveryEvent } from '../everyEvent'
 import { HintRoastKept, namesOfHintKinds } from '../hintKind'
 import type { HintKind, HintKindName } from '../hintKind'
 import { hintKindsNamed } from '../hintKinds'
 import { deliverHintNote } from '../hintNoteDelivery'
 import { writeHintTextsWithEachStepOnce } from '../hintText'
-import { isMessageTypedByUser } from '../promptOrigin'
 import { runDetached } from '../timedWork'
 import {
   handHintRoastsToWait,
@@ -17,7 +15,6 @@ import {
   takeHintRoasts,
 } from './hintRoastQueue'
 import type { HintRoastRequest } from './hintRoastQueue'
-import { IdleWaitCancel } from './idleWait'
 import type { IdleWaitWork } from './idleWait'
 import { forkRoast } from './roastActions'
 import type { RoastTry } from './roastActions'
@@ -44,22 +41,11 @@ type HintRoast =
 export function hintRoastAfterIdleWait($: EngineInterface): IdleWaitWork {
   return {
     start: async () => (await handHintRoastsToWait($)).length > 0,
-    cancel: cause => dropHintRoastsOnCancel($, cause),
+    turnStarted: async () =>
+      logHintRoastsDropped($, await removeHintKindsOfWait($, isKeptUntilTurnStart)),
+    cancel: async () => logHintRoastsDropped($, await takeHintRoasts($)),
     end: () => roastHintsAfterWait($),
     describeFailure: describeHintRoastLost,
-  }
-}
-
-/**
- * Drops the roasts on hints not written yet that the cancel of the wait for `cause` ends: every
- * roast once another session runs, and the hint kinds kept until the next turn once a turn starts.
- */
-async function dropHintRoastsOnCancel($: EngineInterface, cause: IdleWaitCancel): Promise<void> {
-  switch (cause) {
-    case IdleWaitCancel.SessionSwitched:
-      return logHintRoastsDropped($, await takeHintRoasts($))
-    case IdleWaitCancel.TurnStarted:
-      return logHintRoastsDropped($, await removeHintKindsOfWait($, isKeptUntilTurnStart))
   }
 }
 
@@ -67,19 +53,6 @@ function isKeptUntilTurnStart(name: HintKindName): boolean {
   return hintKindsNamed([name]).some(
     kind => kind.roaster.kept === HintRoastKept.UntilTurnStart,
   )
-}
-
-/** Drops every roast on hints not written yet once the user sends a message. */
-export const dropHintRoastsOnUserMessage: MatchedHook<'prompt.submit', EveryEvent> = async (
-  $,
-  e,
-  next,
-) => {
-  if (isMessageTypedByUser(e)) {
-    logHintRoastsDropped($, await takeHintRoasts($))
-  }
-
-  return next(e)
 }
 
 function logHintRoastsDropped($: EngineInterface, dropped: readonly HintRoastRequest[]): void {
@@ -115,8 +88,13 @@ async function roastHintsAfterWait($: EngineInterface): Promise<boolean> {
     return false
   }
   await removeHintRoastsOfWait($, ids)
+  const sent = deliverHintRoast($, await $.session.id(), kinds, readForkedHintRoast(roast))
+  if (sent) {
+    const roastedKinds = new Set(namesOfHintKinds(kinds))
+    await removeHintKindsOfWait($, kind => roastedKinds.has(kind))
+  }
 
-  return deliverHintRoast($, await $.session.id(), kinds, readForkedHintRoast(roast))
+  return sent
 }
 
 /**

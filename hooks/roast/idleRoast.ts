@@ -4,7 +4,6 @@ import { messageOf } from '../errorMessage'
 import { EVERY_EVENT } from '../everyEvent'
 import type { EveryEvent } from '../everyEvent'
 import { showFailure } from '../failureToast'
-import { isMessageTypedByUser } from '../promptOrigin'
 import { RecordOutcome } from '../sessionRecord'
 import { readIdleRoastSwitch } from './idleRoastSwitch'
 import { IdleWaitCancel } from './idleWait'
@@ -38,12 +37,11 @@ const IDLE_ROAST_NOT_WRITTEN_TEXTS: RoastNotWrittenTexts = {
 let isSwitchedOn = false
 
 /**
- * Registers the hooks that read the switch of the idle roast at the start of the session and follow
- * the idle stretch, for idleRoastAfterIdleWait.
+ * Registers the hook that reads the switch of the idle roast at the start of the session, for
+ * idleRoastAfterIdleWait.
  */
 export function registerIdleRoast(on: On): void {
   on('session.start', EVERY_EVENT, loadSwitchAtStart)
-  on('prompt.submit', EVERY_EVENT, startStretchOnUserMessage)
 }
 
 /**
@@ -54,7 +52,7 @@ export function registerIdleRoast(on: On): void {
 export function idleRoastAfterIdleWait($: EngineInterface): IdleWaitWork {
   return {
     start: async () => isStretchToRoast(),
-    cancel: cause => endStretchOnSwitch($, cause),
+    cancel: cause => resetStretchOnCancel($, cause),
     end: isWaitOfSession =>
       roastAfterIdleWait($, isWaitOfSession).catch((error: unknown) => {
         endStretchIfNeedsPerson(thrownFailure(messageOf(error)))
@@ -70,11 +68,11 @@ const loadSwitchAtStart: MatchedHook<'session.start', EveryEvent> = async ($, e,
   return next(e)
 }
 
-// After /clear, /resume or a fork, another conversation runs, for which the stretch was not
-// started, and which has a switch of its own.
-async function endStretchOnSwitch($: EngineInterface, cause: IdleWaitCancel): Promise<void> {
+// A message typed by the user starts a new stretch; /clear, /resume or a fork switches to another
+// conversation, which also has a switch of its own.
+async function resetStretchOnCancel($: EngineInterface, cause: IdleWaitCancel): Promise<void> {
+  endStretch()
   if (cause === IdleWaitCancel.SessionSwitched) {
-    endStretch()
     await loadIdleRoastSwitch($)
   }
 }
@@ -112,18 +110,11 @@ export function setIdleRoastSwitch(isOn: boolean): void {
   isSwitchedOn = isOn
 }
 
-const startStretchOnUserMessage: MatchedHook<'prompt.submit', EveryEvent> = ($, e, next) => {
-  if (isMessageTypedByUser(e)) {
-    endStretch()
-  }
-
-  return next(e)
-}
-
 /**
  * Has a fork write the idle roast once the wait ended, as `forkRoast` describes, while
  * `isWaitOfSession` and the idle roast is on, uses the result of the last fork, and returns whether
- * it sent the roast. Drops the result once a turn started since or the idle roast was switched off.
+ * it sent the roast. Drops the result once the user typed a message, another session runs, or the
+ * idle roast was switched off.
  */
 async function roastAfterIdleWait(
   $: EngineInterface,

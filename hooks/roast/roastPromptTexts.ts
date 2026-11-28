@@ -144,7 +144,7 @@ const NO_BLOCKING_POINT_REPLY_EXAMPLE = JSON.stringify({
  * replies with a JSON object, which readIdleRoastReply reads.
  */
 export const IDLE_ROAST_PROMPT =
-  `This conversation has been idle since the last reply of the assistant. ${ROAST_OPENING} ` +
+  `The user has not typed a message since the last turn started. ${ROAST_OPENING} ` +
   `${BLOCKING_POINTS} ${ROAST_BLUNTNESS} ${JSON_REPLY} Reply with ` +
   `${IDLE_ROAST_REPLY_EXAMPLE}, or with ${NO_BLOCKING_POINT_REPLY_EXAMPLE} if ` +
   `${WITHOUT_BLOCKING_POINT}.`

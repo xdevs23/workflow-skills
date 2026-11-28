@@ -13,20 +13,22 @@ import { IDLE_WAIT_MILLISECONDS } from './roastNames'
 
 /** Why the wait of the running session was cancelled. */
 export enum IdleWaitCancel {
-  /** A turn of the main conversation started. */
-  TurnStarted = 'turn started',
+  /** The user typed a message to the main conversation. */
+  UserMessage = 'user message',
   /** Another session runs, after /clear, /resume or a fork. */
   SessionSwitched = 'session switched',
 }
 
 /**
- * Work done once the main conversation was idle for IDLE_WAIT_SECONDS after a turn. Its functions
- * close over the `$` of the hook that made the work, since the engine passes `$` only to a function
- * named at the call.
+ * Work done once the wait after a turn of the main conversation ends. Its functions close over the
+ * `$` of the hook that made the work, since the engine passes `$` only to a function named at the
+ * call.
  */
 export type IdleWaitWork = {
   /** Handles the start of a wait, and returns whether this work runs at its end. */
   start: () => Promise<boolean>
+  /** Handles the start of a turn of the main conversation without cancelling the wait. */
+  turnStarted?: () => Promise<void>
   /** Handles the cancel of the wait for `cause`. */
   cancel: (cause: IdleWaitCancel) => Promise<void>
   /**
@@ -48,13 +50,22 @@ export type IdleWaitEnd = { sessionId: string; endsAt: number }
 // the time left.
 const idleWaitEnd = atom({ plugin: 'workflow-skills', key: 'idleWaitEnd' } as const, null)
 
-// The number of the wait of the running session, raised by each start and each cancel of the wait
-// and kept by a restart, so the works of a wait run only until a turn starts or another session
-// runs.
+enum WaitPhase {
+  Idle = 'idle',
+  Waiting = 'waiting',
+  Running = 'running',
+  RunningWithRestartQueued = 'running with restart queued',
+}
+
+// The number of the wait of the running session, raised by each cancel of the wait and kept across
+// turns that do not cancel it, so the works of a wait run until the user types a message or another
+// session runs.
 let waitNumber = 0
 
 // The timer of the end of the wait of the running session, until it fires.
 let pendingEnd: Timer | undefined = undefined
+
+let waitPhase: WaitPhase = WaitPhase.Idle
 
 // When the main conversation last sent a model request, since the prompt cache that a fork reads
 // lasts from that request on.
@@ -74,15 +85,44 @@ export const recordRequestSent: MatchedHook<'turn.step', EveryEvent> = async fun
 }
 
 /**
- * Starts the wait in place of the one before it, at the end of a turn of the main conversation.
- * Where a work of `works` runs at its end, the wait ends as millisecondsLeftOfWait describes.
+ * Hands the end of a turn of the main conversation to `works`, and starts a wait where a work of
+ * `works` runs at its end and no wait is active. Keeps an active wait running so background turns
+ * do not reset the timer or start overlapping roasts.
  */
 export async function startIdleWait($: EngineInterface, works: IdleWaitWorks): Promise<void> {
-  stopRunningWait()
   const isWaitOfSession = checkOfRunningWait()
   const runsAtEnd = await Promise.all(works.map(work => work.start()))
-  if (runsAtEnd.includes(true)) {
-    await endWaitAfter($, await millisecondsLeftOfWait($), isWaitOfSession, works)
+  if (!runsAtEnd.includes(true) || !isWaitOfSession()) {
+    return
+  }
+  await startOrQueueWait($, isWaitOfSession, works)
+}
+
+async function startOrQueueWait(
+  $: EngineInterface,
+  isWaitOfSession: () => boolean,
+  works: IdleWaitWorks,
+): Promise<void> {
+  switch (waitPhase) {
+    case WaitPhase.Running:
+      waitPhase = WaitPhase.RunningWithRestartQueued
+      break
+    case WaitPhase.RunningWithRestartQueued:
+    case WaitPhase.Waiting:
+      break
+    case WaitPhase.Idle:
+      await endWaitAfter($, isWaitOfSession, works)
+      break
+  }
+}
+
+/**
+ * Tells each work of `works` that a turn of the main conversation started, without cancelling the
+ * running wait.
+ */
+export async function notifyTurnStarted(works: IdleWaitWorks): Promise<void> {
+  for (const work of works) {
+    await work.turnStarted?.()
   }
 }
 
@@ -115,13 +155,22 @@ export async function cancelIdleWait(
 }
 
 /**
- * Has the wait of the running session end as millisecondsLeftOfWait describes, unless its end is
- * still to come, or a turn runs, whose end starts the wait.
+ * Has the wait of the running session end as millisecondsLeftOfWait describes, unless a wait is
+ * already active, or a turn runs, whose end starts the wait.
  */
 export async function restartIdleWait($: EngineInterface, works: IdleWaitWorks): Promise<void> {
   const isWaitOfSession = checkOfRunningWait()
-  if (pendingEnd === undefined && (await readSessionAcceptsPluginPrompts($))) {
-    await endWaitAfter($, await millisecondsLeftOfWait($), isWaitOfSession, works)
+  if (waitPhase === WaitPhase.Running) {
+    waitPhase = WaitPhase.RunningWithRestartQueued
+
+    return
+  }
+  if (
+    waitPhase === WaitPhase.Idle &&
+    (await readSessionAcceptsPluginPrompts($)) &&
+    isWaitOfSession()
+  ) {
+    await startOrQueueWait($, isWaitOfSession, works)
   }
 }
 
@@ -133,7 +182,8 @@ export async function resumeIdleWait($: EngineInterface, works: IdleWaitWorks): 
   const isWaitOfSession = checkOfRunningWait()
   const stored = await ofRunningSession($, await read($, idleWaitEnd))
   const now = await $.clock.now()
-  if (stored !== null && stored.endsAt > now) {
+  if (stored !== null && stored.endsAt > now && waitPhase === WaitPhase.Idle && isWaitOfSession()) {
+    waitPhase = WaitPhase.Waiting
     runWorksAfter($, stored.endsAt - now, isWaitOfSession, works)
   }
 }
@@ -142,6 +192,7 @@ function stopRunningWait(): void {
   waitNumber += 1
   pendingEnd?.cancel()
   pendingEnd = undefined
+  waitPhase = WaitPhase.Idle
 }
 
 /** Whether the wait of the session is still the wait that ran when this function was called. */
@@ -152,22 +203,37 @@ function checkOfRunningWait(): () => boolean {
 }
 
 /**
- * Stores the end of the wait after `milliseconds`, and runs `works` at it, as runWorksAfter
- * describes, while `isWaitOfSession`. A turn may have started during the reads before this call.
+ * Stores the end of the wait after the remaining wait from lastRequestSentAt, and runs `works` at
+ * it, as runWorksAfter describes, while `isWaitOfSession`. A cancel or another caller may have run
+ * during the reads before this call.
  */
 async function endWaitAfter(
   $: EngineInterface,
-  milliseconds: number,
   isWaitOfSession: () => boolean,
   works: IdleWaitWorks,
 ): Promise<void> {
-  const end: IdleWaitEnd = {
-    sessionId: await $.session.id(),
-    endsAt: (await $.clock.now()) + milliseconds,
+  if (waitPhase !== WaitPhase.Idle || !isWaitOfSession()) {
+    return
   }
-  if (isWaitOfSession()) {
-    await update($, idleWaitEnd, () => end)
-    runWorksAfter($, milliseconds, isWaitOfSession, works)
+  waitPhase = WaitPhase.Waiting
+  let hasStarted = false
+  try {
+    const milliseconds = await millisecondsLeftOfWait($)
+    const end: IdleWaitEnd = {
+      sessionId: await $.session.id(),
+      endsAt: (await $.clock.now()) + milliseconds,
+    }
+    if (isWaitOfSession()) {
+      await update($, idleWaitEnd, () => end)
+      if (isWaitOfSession()) {
+        runWorksAfter($, milliseconds, isWaitOfSession, works)
+        hasStarted = true
+      }
+    }
+  } finally {
+    if (!hasStarted && isWaitOfSession()) {
+      waitPhase = WaitPhase.Idle
+    }
   }
 }
 
@@ -187,7 +253,24 @@ function runWorksAfter(
     milliseconds,
     async () => {
       pendingEnd = undefined
-      await runAfterEarlierRoasts(() => endWaitWith($, isWaitOfSession, works))
+      waitPhase = WaitPhase.Running
+      let shouldRestart = false
+      try {
+        if (isWaitOfSession() && (await read($, idleWaitEnd)) !== null) {
+          await update($, idleWaitEnd, () => null)
+        }
+        await runAfterEarlierRoasts(async () => {
+          const hasSent = await endWaitWith($, isWaitOfSession, works)
+          shouldRestart = !hasSent && waitPhase === WaitPhase.RunningWithRestartQueued
+        })
+      } finally {
+        if (isWaitOfSession()) {
+          waitPhase = WaitPhase.Idle
+        }
+      }
+      if (shouldRestart && isWaitOfSession()) {
+        await startIdleWait($, works)
+      }
     },
     works[0].describeFailure,
   )
@@ -195,18 +278,23 @@ function runWorksAfter(
 
 /**
  * Runs the end of each work of `works` in their order while `isWaitOfSession`, until one sent the
- * session something or failed.
+ * session something or failed, and returns whether any work did.
  */
 async function endWaitWith(
   $: EngineInterface,
   isWaitOfSession: () => boolean,
   works: readonly IdleWaitWork[],
-): Promise<void> {
+): Promise<boolean> {
   for (const work of works) {
-    if (!isWaitOfSession() || (await endWork($, work, isWaitOfSession))) {
-      return
+    if (!isWaitOfSession()) {
+      return false
+    }
+    if (await endWork($, work, isWaitOfSession)) {
+      return true
     }
   }
+
+  return false
 }
 
 /**
