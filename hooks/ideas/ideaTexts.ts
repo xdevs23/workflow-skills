@@ -29,8 +29,8 @@ export const GET_IDEAS_DESCRIPTION = [
   'and for every entry above it, such as #161 and #161.5 for #161.5.2, and for the open goals',
   'those entries are attached to, or for the open goal, and every project idea: words unlinked',
   'from a finished entry or a cleared goal, which count for the whole project. Give the entry or',
-  'the goal, not both. Lists oldest first, each with its entry, goal or what the project idea was',
-  'for, and its date.',
+  'the goal, not both. Lists them under the entry, the goal or what the project idea was for,',
+  'oldest first, each with its date.',
 ].join(' ')
 
 export const UNLINK_IDEAS_DESCRIPTION = [
@@ -62,9 +62,29 @@ export function describeIdeas(target: EntryOrGoalLink, read: ReadIdeas): string 
           `${RECORD_IDEA_TOOL} has not stored words of the user that ${GET_IDEAS_TOOL} lists for ` +
             `${describeIdeaLink(target)}.`,
         ]
-      : read.ideas.map(describeIdea)
+      : groupUnderLinks(read.ideas).map(describeIdeasUnderLink)
 
   return [...ideaLines, ...read.unreadableKeys.map(describeUnreadableRecord)].join('\n\n')
+}
+
+/** Ideas that share the entry, goal or what the project idea was for, as written in the list. */
+type IdeasUnderLink = { linkText: string; ideas: readonly Idea[] }
+
+/** `ideas` under their links, each link in the order of its first idea. */
+function groupUnderLinks(ideas: readonly Idea[]): IdeasUnderLink[] {
+  const byLinkText = new Map<string, Idea[]>()
+  for (const idea of ideas) {
+    const linkText = describeIdeaLink(idea.link)
+    byLinkText.set(linkText, [...(byLinkText.get(linkText) ?? []), idea])
+  }
+
+  return [...byLinkText].map(([linkText, grouped]) => ({ linkText, ideas: grouped }))
+}
+
+function describeIdeasUnderLink({ linkText, ideas }: IdeasUnderLink): string {
+  const ideaLines = ideas.map(idea => `- ${RECORDED_ON.format(idea.recordedAt)}: ${idea.words}`)
+
+  return [`${linkText}:`, ...ideaLines].join('\n')
 }
 
 export function describeUnlinked(entry: EntryNumber, unlinked: RelinkedIdeas<ProjectLink>): string {
@@ -110,10 +130,6 @@ function describeFormerLink(wasFor: FormerLink): string {
 
 function untitledEntryOf(wasFor: FormerLink): EntryNumber[] {
   return wasFor.kind === IdeaLinkKind.Entry && wasFor.title === undefined ? [wasFor.entry] : []
-}
-
-function describeIdea(idea: Idea): string {
-  return `${labelIdea(idea)}: ${idea.words}`
 }
 
 /** What `idea` is linked to, and the date it was recorded on, such as "#161.5 (Nov 21, 2026)". */
