@@ -49,6 +49,7 @@ import { watchTimedReminders } from './reminders/timedDelivery'
 import { registerRoast } from './roast'
 import { roastsSource } from './roast/roastDelivery'
 import { registerQuestionRule } from './questionRule'
+import { registerQuestionToolRefusal } from './questionTool'
 import { registerRulesBanner } from './rulesBanner'
 import { registerSelfCheck } from './selfCheck'
 import { waitForSelfCheckDueTime } from './selfCheck/idleSelfCheck'
@@ -95,6 +96,7 @@ export const register: Register = on => {
   )
   // Registered before the tools of this plugin, so it denies a call before the tool runs.
   registerNeededSkills(on)
+  registerQuestionToolRefusal(on)
   on('tool.call', { tool: SEND_TOOL }, sendRequest).catch(denyHookFailure)
   on('tool.call', { tool: LIST_TOOL }, listRequests).catch(denyHookFailure)
   on('tool.call', { tool: WITHDRAW_TOOL }, withdrawRequest).catch(denyHookFailure)
