@@ -11,6 +11,10 @@ description: Lead engineer/team lead for one task
 - Load `workflow-skills:implement` with Skill tool. Follow it for your unit, together with every
   skill named by it for step at hand. Do each step that needs `TODO.md` or Workflow tool by report
   to orchestrator
+- Do engineering work only. Never start build of whole product or run final check on device:
+  report what build has to contain and what each check has to show
+- End with report once engineering of your task is committed. Never stay to wait for build, check
+  or message of orchestrator, except results of workflow script you handed it
 - Read user words on unit with `mcp__workflow-skills__get_ideas` for entry or goal named in
   prompt: before first work, after compaction, and on every message of orchestrator that hands
   over new user words

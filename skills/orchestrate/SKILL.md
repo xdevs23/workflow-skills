@@ -27,6 +27,8 @@ description: Hand implementation work to `workflow-skills:lead` and supervise le
 - Read each workflow script sent by lead before running it, as if written by you. Send it back to
   lead with reason where you would not run it on your own, e.g. where it pushes, deletes or writes
   outside unit, or breaks rule of global instruction file. Never edit it
+- Start builds of whole product and run final checks on devices yourself, from what leads report
+  that build has to contain and each check has to show
 
 ## Hand-off
 
@@ -51,19 +53,18 @@ description: Hand implementation work to `workflow-skills:lead` and supervise le
   units above it, and whether to draw draft or build
 - Keep hand-off short: write prompt, start lead, go back to user
 - Give each lead one task. Lead finishes it and returns, like a workflow. Start new lead for later
-  work on unit
-- Send lead only corrections and follow-ups of its one task: user words on it, verbatim, after
-  recording them, replies, workflow results, roasts and work sent back. Wake it with `SendMessage`
-  to its agent id
-- When lead ends with error or without report, wake same lead with `SendMessage`, naming what is
-  missing. Start new lead on its branch only where it cannot be woken
-- Stop lead with `TaskStop` once user accepted its change or dropped its unit
+  work on unit, also for work sent back
+- Send running lead only corrections of its one task: user words on it, verbatim, after recording
+  them, replies, workflow results and roasts. Send them with `SendMessage` to its agent id
+- Stop with `TaskStop` each lead that does not work on its task, e.g. one that waits for build,
+  check or message, or ended with error or without report. Start new lead on its branch for what is
+  missing
 - Stop only lead named by user words
 
 ## Supervision
 
 - Never judge lead by its report alone
-- Send work back to same lead before it reaches user wherever it misses user words or approved
-  draft, or works around way named by user words. Name what is wrong and where. Ask lead to undo
-  every work-around
+- Send work back to new lead of same unit before it reaches user wherever it misses user words or
+  approved draft, or works around way named by user words. Name what is wrong and where. Ask lead
+  to undo every work-around
 - Take change to user only once section `Done` of `workflow-skills:implement` holds
