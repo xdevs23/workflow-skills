@@ -15,6 +15,8 @@ description: Decide what may go into anything that leaves machine or goes to som
   `CLAUDE.md`, tests, scripts and assets alike
 - Write every tracked file and commit message so nobody would raise an eyebrow if everyone read it.
   Technical and focused. For reader who never saw the session
+- Rewrite only history that is not pushed yet, and keep author of every commit. Rewrite no other
+  history and delete no ref unless user says so unasked
 
 ## The user words
 
@@ -65,7 +67,6 @@ description: Decide what may go into anything that leaves machine or goes to som
 - Before repository goes public, audit its whole history as well as its current tree: every
   branch, ref and reachable blob, every commit message, and the assets, scripts, tests and
   comments
-- Rewrite history of repository or delete a ref only when user says so
 
 ## Identity
 

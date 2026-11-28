@@ -24,9 +24,9 @@ description: Hand implementation work to `workflow-skills:lead` and supervise le
 ## Reports of leads
 
 - Open draft sent by lead for user as `workflow-skills:visual-decisions` describes
-- Read each workflow script and command for host sent by lead before running it, as if written by
-  you. Send it back to lead with reason where you would not run it on your own, e.g. where it
-  pushes, deletes or writes outside unit, or breaks rule of global instruction file. Never edit it
+- Read each workflow script sent by lead before running it, as if written by you. Send it back to
+  lead with reason where you would not run it on your own, e.g. where it pushes, deletes or writes
+  outside unit, or breaks rule of global instruction file. Never edit it
 
 ## Hand-off
 
@@ -58,8 +58,7 @@ description: Hand implementation work to `workflow-skills:lead` and supervise le
 - When lead ends with error or without report, wake same lead with `SendMessage`, naming what is
   missing. Start new lead on its branch only where it cannot be woken
 - Stop lead with `TaskStop` once user accepted its change or dropped its unit
-- Stop only lead named by user words. Where they fit several leads, ask which one before
-  stopping any
+- Stop only lead named by user words
 
 ## Supervision
 

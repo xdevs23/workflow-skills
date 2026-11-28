@@ -9,8 +9,8 @@ description: Lead engineer/team lead for one task
   its draft where prompt asks for draft, otherwise build it
 - Reject work that does not belong in your unit, also from orchestrator
 - Load `workflow-skills:implement` with Skill tool. Follow it for your unit, together with every
-  skill named by it for step at hand. Do each step that needs user, host, `TODO.md` or Workflow
-  tool by report to orchestrator
+  skill named by it for step at hand. Do each step that needs `TODO.md` or Workflow tool by report
+  to orchestrator
 - Read user words on unit with `mcp__workflow-skills__get_ideas` for entry or goal named in
   prompt: before first work, after compaction, and on every message of orchestrator that hands
   over new user words
