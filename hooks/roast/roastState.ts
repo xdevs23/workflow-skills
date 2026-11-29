@@ -4,6 +4,7 @@ import type { EngineInterface, ModelApiError, SessionSendResult } from 'claude-c
 import { ofRunningSession, updateOfSession } from '../sessionBoundState'
 import type { RoastedAgent } from './roastedAgent'
 import type { RoastFailure } from './roastFailure'
+import type { RoastAddressee } from './roastReply'
 
 /** What became of the roast asked for by a run of /roast. */
 export enum RoastShown {
@@ -80,16 +81,18 @@ export enum RoastSource {
 
 /**
  * A roast that has not gone to the model yet: one sent by the user from the Roast pane, with its
- * run of /roast, or one written by the idle roast, for a compaction, by the self-check or about a
- * subagent, for the session `sessionId`.
+ * run of /roast, one written to `addressee` by the idle roast or by the self-check, or one written
+ * for a compaction or about a subagent, for the session `sessionId`.
  */
 export type PendingRoast =
   | (RoastRun & { source: RoastSource.Pane; written: WrittenRoast })
   | {
-    source: RoastSource.Idle | RoastSource.Compaction | RoastSource.SelfCheck
+    source: RoastSource.Idle | RoastSource.SelfCheck
     sessionId: string
     text: string
+    addressee: RoastAddressee
   }
+  | { source: RoastSource.Compaction; sessionId: string; text: string }
   | AgentPendingRoast
 
 /**
@@ -111,9 +114,13 @@ export type TakenRoasts = {
 }
 
 // The engine lists the state read and written by a module from the source of the module, so this
-// file writes the state references of the roast with their plugin and key as literals.
+// file writes the state references of the roast with their plugin and key as literals. A change of
+// PendingRoast or of what its texts address changes the tag of the pending roasts, so a roast
+// written by another version of the plugin reads as absent.
 const sessionRoast = atom({ plugin: 'workflow-skills', key: 'sessionRoast' } as const, null)
-const pendingRoasts = atom({ plugin: 'workflow-skills', key: 'pendingRoasts' } as const, [])
+const pendingRoasts = atom({ plugin: 'workflow-skills', key: 'pendingRoasts' } as const, [], {
+  shape: 'roasts-with-addressee-of-idle-and-self-check',
+})
 
 /** The roast about the running session, which a drawing of the Roast pane subscribes to. */
 export async function readRoastInState($: EngineInterface): Promise<SessionRoast | null> {

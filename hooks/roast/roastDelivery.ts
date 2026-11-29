@@ -190,7 +190,7 @@ function deliveryOf($: EngineInterface, roast: PendingRoast): PendingRoastDelive
       return forkedRoastDelivery(
         $,
         roast,
-        describeIdleRoastMessage(roast.text),
+        describeIdleRoastMessage(roast.text, roast.addressee),
         describeIdleRoastFailed,
       )
     case RoastSource.Compaction:
@@ -204,7 +204,7 @@ function deliveryOf($: EngineInterface, roast: PendingRoast): PendingRoastDelive
       return forkedRoastDelivery(
         $,
         roast,
-        describeIdleRoastMessage(roast.text),
+        describeIdleRoastMessage(roast.text, roast.addressee),
         describeSelfCheckRoastFailed,
       )
     case RoastSource.Agent:

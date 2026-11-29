@@ -7,7 +7,7 @@ import { readCanSubmitPluginPrompt } from '../promptWaits'
 import { runAfterEarlierRoasts } from '../roast/backgroundRoasts'
 import { forkRoast } from '../roast/roastActions'
 import { deliverRoast } from '../roast/roastDelivery'
-import { useRoastOrNoPoint } from '../roast/roastOrNoPoint'
+import { useRoastTakeoverOrNoPoint } from '../roast/roastOrNoPoint'
 import type { RoastOrNoPointTexts } from '../roast/roastOrNoPoint'
 import { SELF_CHECK_ROAST_PROMPT } from '../roast/roastPromptTexts'
 import { RoastSource } from '../roast/roastState'
@@ -135,8 +135,8 @@ async function roastDeliveredWork($: EngineInterface, sessionId: string): Promis
   if (!(await isStillWanted())) {
     return
   }
-  await useRoastOrNoPoint($, roast, SELF_CHECK_ROAST_TEXTS, async text => {
-    await deliverRoast($, { source: RoastSource.SelfCheck, sessionId, text })
+  await useRoastTakeoverOrNoPoint($, roast, SELF_CHECK_ROAST_TEXTS, async (text, addressee) => {
+    await deliverRoast($, { source: RoastSource.SelfCheck, sessionId, text, addressee })
     await startScheduleWaiting($, sessionId, await $.clock.now())
   })
 }

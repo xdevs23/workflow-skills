@@ -64,12 +64,18 @@ Then run a skill, such as `/workflow-skills:implement`.
   each claim of the point that the transcript does not show. Where the transcript shows none of
   them, the Roast pane shows the reason in place of the roast, and you cannot send the roast. After
   `/idle-roast on`, Claude gets a roast of what blocks the work once it has been idle for about five
-  minutes. The switch applies to this session only, and `/idle-roast off` switches it off. Every
-  roast reads the open goals from the board: it tells Claude to mark a finished goal as done, and
-  names what is missing on a goal that Claude left alone while fewer than three units of work run,
-  or while a running unit has a lower priority or is no longer needed. When a compaction starts, a fork roasts
-  the chat before it, and Claude gets that roast after the summary, so Claude still sees the
-  mistakes made before the compaction. A subagent of the type `workflow-skills:lead` gets a roast
+  minutes. The switch applies to this session only, and `/idle-roast off` switches it off. Where
+  the idle roast finds that Claude drifted off course, such as by repeating a mistake that an
+  earlier roast named or by patching a broken approach instead of fixing its root problem, it
+  writes the roast about the previous assistant, and the roast opens with a line telling Claude
+  that it takes over the task and is not to defend or patch the approach of the previous
+  assistant. Every roast reads the open goals from the board: it tells Claude to mark a finished
+  goal as done, and names what is missing on a goal that Claude left alone while fewer than three
+  units of work run, or while a running unit has a lower priority or is no longer needed. When a
+  compaction starts, a fork roasts the chat before it, and Claude gets that roast after the
+  summary, so Claude still sees the mistakes made before the compaction. The summary ends with
+  the line that Claude takes over the task from the previous assistant, and the roast is written
+  about the previous assistant. A subagent of the type `workflow-skills:lead` gets a roast
   after each compaction of its own conversation, written by a second run of that compaction, which
   reads the conversation of the lead from its cache. The roast also goes to the main conversation,
   which started the lead. A lead gets no idle roast: the engine forks only the main conversation,

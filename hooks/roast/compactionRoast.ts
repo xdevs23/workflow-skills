@@ -10,7 +10,7 @@ import { deliverRoast } from './roastDelivery'
 import { thrownFailure } from './roastFailure'
 import { useRoastOrNoPoint } from './roastOrNoPoint'
 import type { RoastOrNoPointTexts } from './roastOrNoPoint'
-import { COMPACTION_ROAST_PROMPT } from './roastPromptTexts'
+import { COMPACTION_ROAST_PROMPT, writeSummaryInstructionsWithTakeover } from './roastPromptTexts'
 import { RoastSource } from './roastState'
 import {
   COMPACTION_ROAST_FOUND_NO_POINT,
@@ -28,8 +28,10 @@ const COMPACTION_ROAST_TEXTS: RoastOrNoPointTexts = {
 
 /**
  * Has a fork roast the chat before a compaction that replaces the main conversation, and runs the
- * compaction without waiting for the fork. The roast goes to the model as deliverRoast describes,
- * once the compaction ended without a skip, so the model reads it after the summary.
+ * compaction without waiting for the fork, with the request to end the summary on the line that
+ * the model takes over the task from the previous assistant. The roast goes to the model as
+ * deliverRoast describes, once the compaction ended without a skip, so the model reads it after the
+ * summary.
  */
 export const roastChatBeforeCompaction: MatchedHook<'session.compact', EveryEvent> = async (
   $,
@@ -43,7 +45,10 @@ export const roastChatBeforeCompaction: MatchedHook<'session.compact', EveryEven
   const forkPrompt = await writeForkPrompt($, COMPACTION_ROAST_PROMPT)
   // A fork asked after the compaction started may read the summary in place of the chat.
   const roast = forkRoastWithoutRetry($, forkPrompt)
-  const compaction = next(e)
+  const compaction = next({
+    ...e,
+    instructions: writeSummaryInstructionsWithTakeover(e.instructions),
+  })
   useAfterCompaction(compaction, roast, written =>
     useRoastOrNoPoint($, written, COMPACTION_ROAST_TEXTS, text =>
       deliverRoast($, { source: RoastSource.Compaction, sessionId, text }),

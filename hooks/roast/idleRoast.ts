@@ -16,7 +16,7 @@ import type { RoastFailure } from './roastFailure'
 import { showRoastFailure } from './roastFailureNotice'
 import type { RoastNotWrittenTexts } from './roastFailureNotice'
 import { IDLE_ROAST_PROMPT } from './roastPromptTexts'
-import { IdleRoastVerdict, readIdleRoastReply } from './roastReply'
+import { ADDRESSEE_OF_IDLE_ROAST, IdleRoastVerdict, readIdleRoastReply } from './roastReply'
 import { RoastShown, RoastSource } from './roastState'
 import { endStretch, isStretchRoasted, recordStretchRoast } from './roastStretch'
 import {
@@ -153,7 +153,8 @@ async function useIdleRoast(
 
 /**
  * Sends the roast in `reply` to the session `sessionId` unless no point blocks the work, and
- * returns whether it sent the roast. Either verdict ends the stretch.
+ * returns whether it sent the roast. A roast for the verdict takeover goes to the model as one
+ * about the previous assistant. Every verdict ends the stretch.
  */
 async function deliverIdleRoastReply(
   $: EngineInterface,
@@ -173,7 +174,13 @@ async function deliverIdleRoastReply(
   recordStretchRoast()
   switch (read.model.verdict) {
     case IdleRoastVerdict.Roast:
-      await deliverRoast($, { source: RoastSource.Idle, sessionId, text: read.model.roast })
+    case IdleRoastVerdict.Takeover:
+      await deliverRoast($, {
+        source: RoastSource.Idle,
+        sessionId,
+        text: read.model.roast,
+        addressee: ADDRESSEE_OF_IDLE_ROAST[read.model.verdict],
+      })
 
       return true
     case IdleRoastVerdict.NoBlockingPoint:

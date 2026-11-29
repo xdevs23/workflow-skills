@@ -7,8 +7,19 @@ import type { RunningAgent } from '../runningAgents'
 import type { MessageAsRead } from './messagesUnseenByFork'
 import type { AgentPendingRoast } from './roastState'
 import type { RoastedAgent } from './roastedAgent'
-import { IdleRoastVerdict, RoastOrNoPointVerdict, RoastVerdict } from './roastReply'
-import type { IdleRoastReply, RoastOrNoPointReply, RoastReply } from './roastReply'
+import {
+  IdleRoastVerdict,
+  RoastAddressee,
+  RoastOrNoPointVerdict,
+  RoastTakeoverOrNoPointVerdict,
+  RoastVerdict,
+} from './roastReply'
+import type {
+  IdleRoastReply,
+  RoastOrNoPointReply,
+  RoastReply,
+  RoastTakeoverOrNoPointReply,
+} from './roastReply'
 
 /** The opening of every prompt for a roast. */
 const ROASTER_ROLE = 'From this message on, you are the roaster.'
@@ -25,6 +36,21 @@ const WRITE_ROAST_TO_ASSISTANT = 'Write the roast to the assistant as "you".'
 
 const ROAST_REQUEST = 'Review the work of the assistant so far and roast that work.'
 
+const WRITE_ROAST_ABOUT_PREVIOUS_ASSISTANT =
+  'Write the roast about "the previous assistant", such as "The previous assistant did X and Y", ' +
+  'and never as "you". Where this message asks you to tell the assistant to do something, tell ' +
+  'the assistant taking over.'
+
+const COMPACTION_TAKEOVER_OF_TASK =
+  'A compaction replaces this conversation with a summary, and an assistant that reads the ' +
+  'summary takes over this task from the assistant.'
+
+/** The opening of the prompt for the compaction roast. */
+const COMPACTION_ROAST_OPENING =
+  `${FORK_ROASTER_ROLE} ${ROAST_REQUEST} ${COMPACTION_TAKEOVER_OF_TASK} Your roast goes to the ` +
+  `assistant taking over. ${WRITE_ROAST_ABOUT_PREVIOUS_ASSISTANT} In the roast, talk only to the ` +
+  'assistant taking over and never to the user.'
+
 /** The opening of the prompts for the roast and the idle roast. */
 const ROAST_OPENING =
   `${FORK_ROASTER_ROLE} ${ROAST_REQUEST} The user may ` +
@@ -33,6 +59,25 @@ const ROAST_OPENING =
 
 const ROAST_AUTHOR =
   'This roast comes from the roaster, a side agent that reviews work. The user did not write it.'
+
+const DO_NOT_DEFEND_APPROACH = 'Do not defend or patch its approach.'
+
+/** Ends the summary of a compaction that the roaster roasts, and opens the roast of it. */
+const COMPACTION_TAKEOVER =
+  `You are taking over this task from the previous assistant. ${DO_NOT_DEFEND_APPROACH}`
+
+/** Opens a roast that the roaster wrote for an assistant taking over from one that drifted. */
+const DRIFT_TAKEOVER =
+  'You are taking over this task because the previous assistant drifted off course. ' +
+  DO_NOT_DEFEND_APPROACH
+
+/**
+ * The note that the roaster wrote the roast, after the takeover line of every roast sent to the
+ * model about the work of the previous assistant.
+ */
+const TAKEOVER_ROASTER_SOURCE =
+  `${ROAST_AUTHOR} Check each point against the evidence. Fix each point that holds. For a point ` +
+  'that does not hold, say what shows that.'
 
 /**
  * The note that the roaster wrote the roast, before the text of every roast sent to the model about
@@ -124,6 +169,20 @@ const BLOCKING_POINTS =
   'done, or leaving a task half finished. Leave out minor points, such as a skill that was not ' +
   `loaded again. ${ROAST_CONTENT_WITHOUT_REPEATS}`
 
+/** When the roaster replies with the verdict takeover. */
+const DRIFTED_OFF_COURSE = 'where the assistant drifted off course'
+
+/** What counts as drift, and how the roaster writes the roast for the verdict takeover. */
+const TAKEOVER_VERDICT =
+  'The assistant drifted off course where the transcript shows that it repeated a mistake that ' +
+  'an earlier roast in this conversation named, brought back a design or a coupling that the ' +
+  'user rejected under another name or in another module, set a rule or a limit for itself that ' +
+  'no message of the user, no recorded words of the user and no rule loaded in this conversation ' +
+  'sets, ignored an open goal or a direct demand of the user, or defended or patched a broken ' +
+  'approach instead of fixing its root problem. Where it drifted off course, an assistant that ' +
+  'takes over this task from the assistant reads your roast. ' +
+  WRITE_ROAST_ABOUT_PREVIOUS_ASSISTANT
+
 /** When the roaster replies that an idle conversation has no point to roast. */
 const WITHOUT_BLOCKING_POINT = 'no point blocks the work'
 
@@ -133,6 +192,11 @@ const ROAST_POINTS = `${ROAST_OPENING} ${RESULT_POINTS}`
 const IDLE_ROAST_REPLY_EXAMPLE = JSON.stringify({
   verdict: IdleRoastVerdict.Roast,
   roast: '<the roast>',
+} satisfies IdleRoastReply)
+
+const IDLE_TAKEOVER_REPLY_EXAMPLE = JSON.stringify({
+  verdict: IdleRoastVerdict.Takeover,
+  roast: '<the roast about the previous assistant>',
 } satisfies IdleRoastReply)
 
 const NO_BLOCKING_POINT_REPLY_EXAMPLE = JSON.stringify({
@@ -145,9 +209,9 @@ const NO_BLOCKING_POINT_REPLY_EXAMPLE = JSON.stringify({
  */
 export const IDLE_ROAST_PROMPT =
   `The user has not typed a message since the last turn started. ${ROAST_OPENING} ` +
-  `${BLOCKING_POINTS} ${ROAST_BLUNTNESS} ${JSON_REPLY} Reply with ` +
-  `${IDLE_ROAST_REPLY_EXAMPLE}, or with ${NO_BLOCKING_POINT_REPLY_EXAMPLE} if ` +
-  `${WITHOUT_BLOCKING_POINT}.`
+  `${BLOCKING_POINTS} ${TAKEOVER_VERDICT} ${ROAST_BLUNTNESS} ${JSON_REPLY} Reply with ` +
+  `${IDLE_ROAST_REPLY_EXAMPLE}, with ${IDLE_TAKEOVER_REPLY_EXAMPLE} ${DRIFTED_OFF_COURSE}, or ` +
+  `with ${NO_BLOCKING_POINT_REPLY_EXAMPLE} if ${WITHOUT_BLOCKING_POINT}.`
 
 const POINT_ROAST_REPLY_EXAMPLE = JSON.stringify({
   verdict: RoastOrNoPointVerdict.Roast,
@@ -158,27 +222,46 @@ const NO_POINT_REPLY_EXAMPLE = JSON.stringify({
   verdict: RoastOrNoPointVerdict.NoPoint,
 } satisfies RoastOrNoPointReply)
 
+const ROAST_TAKEOVER_OR_NO_POINT_ROAST_EXAMPLE = JSON.stringify({
+  verdict: RoastTakeoverOrNoPointVerdict.Roast,
+  roast: '<the roast>',
+} satisfies RoastTakeoverOrNoPointReply)
+
+const ROAST_TAKEOVER_OR_NO_POINT_TAKEOVER_EXAMPLE = JSON.stringify({
+  verdict: RoastTakeoverOrNoPointVerdict.Takeover,
+  roast: '<the roast about the previous assistant>',
+} satisfies RoastTakeoverOrNoPointReply)
+
+const ROAST_TAKEOVER_OR_NO_POINT_NO_POINT_EXAMPLE = JSON.stringify({
+  verdict: RoastTakeoverOrNoPointVerdict.NoPoint,
+} satisfies RoastTakeoverOrNoPointReply)
+
+/** The reply asked for by a prompt offering RoastTakeoverOrNoPointVerdict. */
+const ROAST_TAKEOVER_OR_NO_POINT_REPLY =
+  `${TAKEOVER_VERDICT} ${ROAST_BLUNTNESS} ${JSON_REPLY} Reply with ` +
+  `${ROAST_TAKEOVER_OR_NO_POINT_ROAST_EXAMPLE}, with ` +
+  `${ROAST_TAKEOVER_OR_NO_POINT_TAKEOVER_EXAMPLE} ${DRIFTED_OFF_COURSE}, or with ` +
+  `${ROAST_TAKEOVER_OR_NO_POINT_NO_POINT_EXAMPLE} if the transcript proves no point.`
+
 /**
  * The message that asks a fork made from the main conversation, as a compaction starts, for the
  * compaction roast. The fork replies with a JSON object, which readRoastOrNoPointReply reads.
  */
 export const COMPACTION_ROAST_PROMPT =
-  `${ROAST_POINTS} ${ROAST_BLUNTNESS} ${JSON_REPLY} Reply with ` +
+  `${COMPACTION_ROAST_OPENING} ${RESULT_POINTS} ${ROAST_BLUNTNESS} ${JSON_REPLY} Reply with ` +
   `${POINT_ROAST_REPLY_EXAMPLE}, or with ${NO_POINT_REPLY_EXAMPLE} if the ` +
   'transcript proves no point.'
 
 /**
  * The message that asks a fork made from the main conversation, once the user typed no message for
  * hours, for the roast on the work that the assistant delivered. The fork replies with a JSON
- * object, which readRoastOrNoPointReply reads.
+ * object, which readRoastTakeoverOrNoPointReply reads.
  */
 export const SELF_CHECK_ROAST_PROMPT =
   `The user has typed no message for hours. ${ROAST_OPENING} Find work that the assistant ` +
   'presented as done although the transcript shows it incomplete or incorrect, or built on a ' +
   `premise that the transcript shows to be wrong. ${NOT_A_POINT} ` +
-  `${ROAST_CONTENT_WITHOUT_REPEATS} ${ROAST_BLUNTNESS} ${JSON_REPLY} Reply with ` +
-  `${POINT_ROAST_REPLY_EXAMPLE}, or with ${NO_POINT_REPLY_EXAMPLE} if the transcript proves no ` +
-  'point.'
+  `${ROAST_CONTENT_WITHOUT_REPEATS} ${ROAST_TAKEOVER_OR_NO_POINT_REPLY}`
 
 const ROAST_SENT_AT: Record<PendingTextPlace, string> = {
   [PendingTextPlace.ToolResult]: 'They forwarded it while you worked.',
@@ -199,17 +282,56 @@ export function describeRoastNote(place: PendingTextPlace, message: string): str
   )
 }
 
-/** The message that sends the model `roast`, a roast written once its conversation was idle. */
-export function describeIdleRoastMessage(roast: string): string {
-  return attributeRoastToRoaster(roast, READ_ROAST_FIRST)
+/**
+ * The message that sends the model `roast`, a roast written to `addressee` once its conversation
+ * was idle or by the self-check.
+ */
+export function describeIdleRoastMessage(roast: string, addressee: RoastAddressee): string {
+  return attributeRoastWrittenTo(addressee, roast, READ_ROAST_FIRST)
 }
 
-/** The message that sends the model `roast`, written about the chat before a compaction. */
+/**
+ * The message that sends the model `roast`, written about the work of the previous assistant before
+ * a compaction.
+ */
 export function describeCompactionRoastMessage(roast: string): string {
-  return attributeRoastToRoaster(
+  return attributeTakeoverRoastToRoaster(
     roast,
-    `It covers the chat before the compaction. ${READ_ROAST_FIRST}`,
+    COMPACTION_TAKEOVER,
+    'The roast covers the work of the previous assistant before the compaction. ' +
+      READ_ROAST_FIRST,
   )
+}
+
+/**
+ * The instructions of a compaction that the roaster roasts: `instructions`, where given, then the
+ * request to end the summary on COMPACTION_TAKEOVER.
+ */
+export function writeSummaryInstructionsWithTakeover(instructions: string | undefined): string {
+  const takeover = `End the summary with this line, word for word:\n\n${COMPACTION_TAKEOVER}`
+
+  return instructions === undefined ? takeover : `${instructions}\n\n${takeover}`
+}
+
+const ATTRIBUTIONS_TO_ROASTER: Record<
+  RoastAddressee,
+  (roast: string, request: string | undefined) => string
+> = {
+  [RoastAddressee.Assistant]: attributeRoastToRoaster,
+  [RoastAddressee.AssistantTakingOver]: (roast, request) =>
+    attributeTakeoverRoastToRoaster(roast, DRIFT_TAKEOVER, request),
+}
+
+/**
+ * `roast`, written to `addressee` by the idle roast, by the self-check or on hints, as the model
+ * gets it, with `request` on the opening line where given.
+ */
+export function attributeRoastWrittenTo(
+  addressee: RoastAddressee,
+  roast: string,
+  request?: string,
+): string {
+  return ATTRIBUTIONS_TO_ROASTER[addressee](roast, request)
 }
 
 /**
@@ -217,7 +339,28 @@ export function describeCompactionRoastMessage(roast: string): string {
  * the roast. Every roast sent to the model about its own work goes through this function.
  */
 export function attributeRoastToRoaster(roast: string, request?: string): string {
-  const opening = request === undefined ? ROASTER_SOURCE : `${ROASTER_SOURCE} ${request}`
+  return attributeRoastToSource(roast, ROASTER_SOURCE, request)
+}
+
+/**
+ * `roast` as the model taking over the task gets it: `takeover`, then TAKEOVER_ROASTER_SOURCE and
+ * `request` on the same line where given, then the roast. Every roast sent to the model about the
+ * work of the previous assistant goes through this function.
+ */
+function attributeTakeoverRoastToRoaster(
+  roast: string,
+  takeover: string,
+  request: string | undefined,
+): string {
+  return attributeRoastToSource(roast, `${takeover} ${TAKEOVER_ROASTER_SOURCE}`, request)
+}
+
+function attributeRoastToSource(
+  roast: string,
+  source: string,
+  request: string | undefined,
+): string {
+  const opening = request === undefined ? source : `${source} ${request}`
 
   return `${opening}\n\n${roast}`
 }
@@ -369,7 +512,7 @@ export function writeRoastPrompt(finding: string): string {
  * transcript of the fork goes on past them, so the message quotes them. The roast takes the place
  * of `hints`, the texts of the hints that phrases in those replies call for, and names what `tasks`
  * ask for, the roaster task of each kind of those hints. The fork replies with a JSON object, which
- * readRoastOrNoPointReply reads.
+ * readRoastTakeoverOrNoPointReply reads.
  */
 export function writeHintRoastPrompt({
   replies,
@@ -388,10 +531,7 @@ export function writeHintRoastPrompt({
     'Roast those replies, and only what the transcript after them leaves standing. ' +
     `${tasks.join(' ')} Carry into the roast every step of the hints that the transcript does ` +
     `not show done. ${NOT_A_POINT} ${ROAST_CONTENT} ${WRITE_ROAST_TO_ASSISTANT} ` +
-    `${ROAST_BLUNTNESS} ` +
-    `${JSON_REPLY} Reply with ${POINT_ROAST_REPLY_EXAMPLE}, or with ` +
-    `${NO_POINT_REPLY_EXAMPLE} if the transcript proves no point.\n\nThe hints:\n\n` +
-    hints.join('\n\n')
+    `${ROAST_TAKEOVER_OR_NO_POINT_REPLY}\n\nThe hints:\n\n${hints.join('\n\n')}`
   )
 }
 
@@ -415,9 +555,10 @@ export function writeAgentCompactionRoastInstructions(agent: RoastedAgent): stri
     `the agent type ${agent.type} for the task ${JSON.stringify(agent.description)}. In these ` +
     'instructions, "the assistant" is that subagent. The messages of the role user in this ' +
     'conversation come from the agent that started the subagent, from other agents or from ' +
-    `hooks, and not from the user. ${DO_NOT_CONTINUE_WORK} ${ROAST_REQUEST} Your roast goes to ` +
-    `the assistant and to the main conversation of this session. ${WRITE_ROAST_TO_ASSISTANT} In ` +
-    `the roast, talk only to the assistant. ${RESULT_POINTS} ${ROAST_BLUNTNESS} ` +
+    `hooks, and not from the user. ${DO_NOT_CONTINUE_WORK} ${ROAST_REQUEST} ` +
+    `${COMPACTION_TAKEOVER_OF_TASK} Your roast goes to the assistant taking over and to the main ` +
+    `conversation of this session. ${WRITE_ROAST_ABOUT_PREVIOUS_ASSISTANT} In the roast, talk ` +
+    `only to the assistant taking over. ${RESULT_POINTS} ${ROAST_BLUNTNESS} ` +
     `${COMPACTION_ROAST_FORMAT}`
   )
 }
@@ -433,6 +574,7 @@ export function describeAgentRoastForMain(roast: AgentPendingRoast): string {
     `${ROAST_AUTHOR} The roaster wrote it about the work of the subagent of the agent type ` +
     `${agent.type} with the agent id ${agent.id} and the task ` +
     `${JSON.stringify(agent.description)}, as a compaction of the conversation of the subagent ` +
-    `started. ${delivery} ${READ_ROAST_FIRST}\n\n${roast.text}`
+    `started. In the roast, the previous assistant is the subagent before that compaction. ` +
+    `${delivery} ${READ_ROAST_FIRST}\n\n${roast.text}`
   )
 }

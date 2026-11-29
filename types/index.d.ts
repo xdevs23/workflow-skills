@@ -427,8 +427,8 @@ declare module 'claude-code' {
       forkView: ForkView | null
       /** The roast shown in the Roast pane; null before /roast first ran. */
       sessionRoast: SessionRoast | null
-      /** The roasts sent from the Roast pane that have not gone to the model yet. */
-      pendingRoasts: readonly PendingRoast[]
+      /** The roasts that have not gone to the model yet. */
+      pendingRoasts: Shaped<readonly PendingRoast[]>
       /**
        * The ideas recorded in the project of the session that last loaded them, with the id of
        * that session; null before any session loaded them.

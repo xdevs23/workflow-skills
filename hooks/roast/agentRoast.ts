@@ -25,6 +25,7 @@ import {
   describeCompactionRoastMessage,
   writeAgentCompactionRoastInstructions,
   writePromptAfterRecordedWords,
+  writeSummaryInstructionsWithTakeover,
 } from './roastPromptTexts'
 import { RoastSource } from './roastState'
 import {
@@ -38,7 +39,9 @@ import {
  * Registers the roast of each subagent of an agent type that `roastedAgentTypes` lists, before each
  * compaction that replaces its conversation. The engine forks only the main conversation, so a
  * second compaction of the subagent writes the roast: it reads the conversation of the subagent
- * from its cache. The roast goes to the subagent and to the main conversation.
+ * from its cache. The compaction that replaces the conversation asks to end its summary on the
+ * line that the subagent takes over the task from the previous assistant. The roast goes to the
+ * subagent and to the main conversation.
  */
 export function registerAgentRoast(on: On, roastedAgentTypes: readonly string[]): void {
   on('session.compact', EVERY_EVENT, ($, e, next) =>
@@ -60,7 +63,10 @@ async function roastAgentBeforeCompaction(
     return next(e)
   }
   const roast = await writeRoastByCompaction($, e, next, agent)
-  const compaction = await next(e)
+  const compaction = await next({
+    ...e,
+    instructions: writeSummaryInstructionsWithTakeover(e.instructions),
+  })
   if (compaction.skip === undefined) {
     await useRoastOfCompaction($, roast, agent, roastedAgentTypes)
   }

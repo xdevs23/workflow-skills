@@ -20,8 +20,12 @@ import { forkRoast } from './roastActions'
 import type { RoastTry } from './roastActions'
 import { HintRoastMissingCause, RoastNotWrittenCause } from './roastFailure'
 import type { HintRoastMissing } from './roastFailure'
-import { attributeRoastToRoaster, writeHintRoastPrompt } from './roastPromptTexts'
-import { RoastOrNoPointVerdict, readRoastOrNoPointReply } from './roastReply'
+import { attributeRoastWrittenTo, writeHintRoastPrompt } from './roastPromptTexts'
+import {
+  ADDRESSEE_OF_ROAST_TAKEOVER_OR_NO_POINT,
+  RoastTakeoverOrNoPointVerdict,
+  readRoastTakeoverOrNoPointReply,
+} from './roastReply'
 import { RoastShown } from './roastState'
 import {
   describeHintRoastDropped,
@@ -132,9 +136,12 @@ function readForkedHintRoast(roast: RoastTry): HintRoast {
   }
 }
 
-/** The roast in `reply`, the text of the fork, unless the fork found no point. */
+/**
+ * The roast in `reply`, the text of the fork, attributed to the roaster as fits whom the fork wrote
+ * it to, unless the fork found no point.
+ */
 function readHintRoastText(reply: string): HintRoast {
-  const read = readRoastOrNoPointReply(reply)
+  const read = readRoastTakeoverOrNoPointReply(reply)
   if (!read.isRead) {
     return missing({
       cause: HintRoastMissingCause.NotWritten,
@@ -142,9 +149,16 @@ function readHintRoastText(reply: string): HintRoast {
     })
   }
   switch (read.model.verdict) {
-    case RoastOrNoPointVerdict.Roast:
-      return { isWritten: true, roast: attributeRoastToRoaster(read.model.roast) }
-    case RoastOrNoPointVerdict.NoPoint:
+    case RoastTakeoverOrNoPointVerdict.Roast:
+    case RoastTakeoverOrNoPointVerdict.Takeover:
+      return {
+        isWritten: true,
+        roast: attributeRoastWrittenTo(
+          ADDRESSEE_OF_ROAST_TAKEOVER_OR_NO_POINT[read.model.verdict],
+          read.model.roast,
+        ),
+      }
+    case RoastTakeoverOrNoPointVerdict.NoPoint:
       return missing({ cause: HintRoastMissingCause.NoPoint })
   }
 }
