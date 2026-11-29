@@ -1,7 +1,11 @@
 # Working in this repository
 
 Product of this plugin: Markdown of skills and agent templates. Wording defect = behavior defect.
-Rules below bind `skills/`, `agents/` and README.
+Rules below bind `skills/`, `agents/`, `claude-code/` and README.
+
+`skills/` loads in Claude Code and Antigravity. `claude-code/` loads in Claude Code only: agents,
+and skills that need workflows or hooks module of Claude Code. `agents/` holds Antigravity copies
+of agents in `claude-code/agents/`, with Antigravity tool names. Change both copies together.
 
 ## Every sentence carries a fact
 

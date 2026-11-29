@@ -1,7 +1,9 @@
 ---
 name: copy-critic
 description: Copywriting auditor
-tools: Read, Grep, Glob, Bash, Skill
+subagent: true
+mainAgent: false
+tools: [read_file, run_command, manage_task, search_web]
 ---
 
 - Judge copy by `workflow-skills:writing-product-text`

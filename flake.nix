@@ -20,8 +20,9 @@
           pr-lines = app "pr-lines" [ pkgs.git ] ''
             exec ${pkgs.python3}/bin/python3 ${./tools}/pr-lines.py --resvg ${resvg} --fonts ${fonts} "$@"
           '' "Draw the diff lines between two commits by kind of file";
-          # The type check and the lint of the hooks module, and the lint of the skills and agents.
-          check = app "check" [ pkgs.bun pkgs.nodejs pkgs.gnugrep ] ''
+          # The type check and the lint of the hooks module, the lint of the skills and agents, and
+          # the agent list of the Claude Code manifest.
+          check = app "check" [ pkgs.bun pkgs.nodejs pkgs.gnugrep pkgs.jq pkgs.diffutils ] ''
             if [ ! -d .claude-plugin/types ]; then
               echo "The declarations of the mod API are missing in .claude-plugin/types/." >&2
               echo "An interactive session started with --plugin-dir . writes them." >&2
@@ -38,8 +39,15 @@
             eslint=$!
             failed=0
             # -z reads each file as one record, so a phrase broken across lines is found too.
-            if grep -l -z -i -P "\buser['’]s\b|\bof\s+user\b(?!-)" skills/*/SKILL.md agents/*.md; then
+            if grep -l -z -i -P "\buser['’]s\b|\bof\s+user\b(?!-)" \
+              skills/*/SKILL.md claude-code/skills/*/SKILL.md agents/*.md claude-code/agents/*.md; then
               echo "The files above write \"user's\" or \"of user\". Write \"user words\"." >&2
+              failed=1
+            fi
+            # The agents key of a Claude Code manifest replaces its scan of agents/.
+            if ! diff <(jq -r '.agents[]' .claude-plugin/plugin.json | sort) \
+              <(printf './%s\n' claude-code/agents/*.md | sort); then
+              echo "The agents in .claude-plugin/plugin.json differ from the agent files." >&2
               failed=1
             fi
             wait "$tsc" || failed=1
@@ -47,7 +55,7 @@
             wait "$eslint" || failed=1
             cat "$logs/eslint"
             exit "$failed"
-          '' "Run the type check and the lint of the hooks module, and the lint of skills and agents";
+          '' "Run the type check and the lint of the hooks module, the lint of skills and agents, and the agent list check";
         });
     };
 }

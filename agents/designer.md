@@ -1,7 +1,9 @@
 ---
 name: designer
 description: Screen designer
-tools: Read, Grep, Glob, Bash, Edit, Write, Skill
+subagent: true
+mainAgent: false
+tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
 ---
 
 - Follow `workflow-skills:design` together with skills it names

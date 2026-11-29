@@ -1,6 +1,6 @@
 {
   "name": "workflow-skills",
-  "version": "0.157.0",
+  "version": "0.158.0",
   "description": "Multi-agent workflow skills",
   "author": {
     "name": "xdevs23",
@@ -13,6 +13,18 @@
     "audit",
     "verification",
     "research"
+  ],
+  "skills": ["./claude-code/skills/"],
+  "agents": [
+    "./claude-code/agents/copy-critic.md",
+    "./claude-code/agents/copy-source-verify.md",
+    "./claude-code/agents/copywriter.md",
+    "./claude-code/agents/designer.md",
+    "./claude-code/agents/implementer.md",
+    "./claude-code/agents/reviewer-layer.md",
+    "./claude-code/agents/reviewer-prose.md",
+    "./claude-code/agents/reviewer-scope.md",
+    "./claude-code/agents/lead.md"
   ],
   "types": "./types/index.d.ts"
 }

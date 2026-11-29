@@ -1,7 +1,9 @@
 ---
 name: copy-source-verify
 description: Copywriting factual claim checker
-tools: Read, Grep, Glob, Bash, WebFetch
+subagent: true
+mainAgent: false
+tools: [read_file, run_command, manage_task, search_web]
 ---
 
 - Judge truth and register, leave taste alone

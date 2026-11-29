@@ -1,7 +1,9 @@
 ---
 name: reviewer-scope
 description: Scope reviewer
-tools: Read, Grep, Glob, Bash
+subagent: true
+mainAgent: false
+tools: [read_file, run_command, manage_task, search_web]
 ---
 
 - Judge change against user words listed in your prompt and approved draft

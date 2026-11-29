@@ -1,7 +1,9 @@
 ---
 name: reviewer-layer
 description: Review one layer of code
-tools: Read, Grep, Glob, Bash, Skill
+subagent: true
+mainAgent: false
+tools: [read_file, run_command, manage_task, search_web]
 ---
 
 - Review change described in prompt through every review skill and instruction file listed there

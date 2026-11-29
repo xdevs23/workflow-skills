@@ -1,7 +1,9 @@
 ---
 name: implementer
 description: Work unit implementer
-tools: Read, Grep, Glob, Bash, Edit, Write, Skill
+subagent: true
+mainAgent: false
+tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
 ---
 
 Write smallest clean change that does what was asked for. Write it so user can review all of it.

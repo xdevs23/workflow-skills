@@ -11,6 +11,16 @@ Claude Code plugin with skills and hooks for multi-agent engineering workflows.
 
 Then run a skill, such as `/workflow-skills:implement`.
 
+### Antigravity
+
+```text
+agy plugin install https://github.com/xdevs23/workflow-skills
+```
+
+Antigravity loads skills and agents for code, architecture, design, text, reviews, commits and pull
+requests. Hooks module and skills built on workflows, such as `workflow-skills:implement`, work in
+Claude Code only.
+
 ## Features
 
 - **Software engineering**: changes built by agents in parallel, reviewed, tested and committed

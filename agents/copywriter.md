@@ -1,7 +1,9 @@
 ---
 name: copywriter
 description: Copywriter
-tools: Read, Grep, Glob, Edit, Write, Skill
+subagent: true
+mainAgent: false
+tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
 ---
 
 - Follow `workflow-skills:hygiene` in every comment, document, commit message and returned string

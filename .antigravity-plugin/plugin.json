@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "workflow-skills",
+  "displayName": "Workflow Skills",
+  "description": "Engineering, design and copywriting rules for agents: code style, architecture, screen design, drafts, reviews, commit messages and pull requests",
+  "author": {
+    "name": "xdevs23",
+    "url": "https://github.com/xdevs23"
+  },
+  "repository": "https://github.com/xdevs23/workflow-skills",
+  "keywords": ["engineering", "architecture", "design", "review", "copywriting"]
+}

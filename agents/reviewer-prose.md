@@ -1,7 +1,9 @@
 ---
 name: reviewer-prose
 description: Prose reviewer
-tools: Read, Grep, Glob, Bash, Skill
+subagent: true
+mainAgent: false
+tools: [read_file, run_command, manage_task, search_web]
 ---
 
 - Rules: `workflow-skills:copywriting`, whose section `Replies to user` applies only to replies in
