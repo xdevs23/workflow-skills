@@ -20,8 +20,8 @@
           pr-lines = app "pr-lines" [ pkgs.git ] ''
             exec ${pkgs.python3}/bin/python3 ${./tools}/pr-lines.py --resvg ${resvg} --fonts ${fonts} "$@"
           '' "Draw the diff lines between two commits by kind of file";
-          # The type check and the lint of the hooks module, the lint of the skills and agents, and
-          # the agent list of the Claude Code manifest.
+          # The type check and the lint of the hooks module, the lint of the skills and agents, the
+          # agent list of the Claude Code manifest and the versions of both manifests.
           check = app "check" [ pkgs.bun pkgs.nodejs pkgs.gnugrep pkgs.jq pkgs.diffutils ] ''
             if [ ! -d .claude-plugin/types ]; then
               echo "The declarations of the mod API are missing in .claude-plugin/types/." >&2
@@ -50,12 +50,17 @@
               echo "The agents in .claude-plugin/plugin.json differ from the agent files." >&2
               failed=1
             fi
+            if [ "$(jq -r .version .claude-plugin/plugin.json)" != \
+              "$(jq -r .version .antigravity-plugin/plugin.json)" ]; then
+              echo "The versions in .claude-plugin/ and .antigravity-plugin/ differ." >&2
+              failed=1
+            fi
             wait "$tsc" || failed=1
             cat "$logs/tsc"
             wait "$eslint" || failed=1
             cat "$logs/eslint"
             exit "$failed"
-          '' "Run the type check and the lint of the hooks module, the lint of skills and agents, and the agent list check";
+          '' "Run the type check and the lint of the hooks module, the lint of skills and agents, and the manifest checks";
         });
     };
 }
