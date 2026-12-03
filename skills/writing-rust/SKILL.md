@@ -41,8 +41,14 @@ description: Write or change Rust code
   - Give each allocation handed out a matching free function
 - Set clippy `all` and `pedantic`, clippy lint `undocumented_unsafe_blocks` and lint
   `unsafe_op_in_unsafe_fn` to deny in workspace lints. Let warnings fail the check
-- Turn on lints `unused_results` and clippy `let_underscore_must_use` in workspace lints, so value
-  left unused in statement and `#[must_use]` value discarded with `let _ =` fail the check
+- Turn on lints `unused_results` and clippy `let_underscore_must_use`, `unwrap_used` and
+  `expect_used` in workspace lints, so unused values, underscore discards and panicking unwraps fail
+  the check
+- Never discard value with `let _ =` or underscore-prefixed binding, e.g. `let _queue_full =`.
+  Handle every value and error: propagate with `?`, wrap with `map_err`, log or count failure, assert
+  expected value in test, or return nothing when no caller needs value
+- Never handle error with `.unwrap()` or `.expect()`. Architect crate error types so `?` or
+  `map_err` propagates and wraps error cleanly
 - Let every member crate inherit workspace lints with `[lints] workspace = true`
 - Forbid unsafe code with `#![forbid(unsafe_code)]` at root of every crate that has none
 - Write `unsafe` code only where unavoidable: code does not work without it, or safe form costs so
@@ -67,7 +73,9 @@ description: Write or change Rust code
   its `source()`
 - Convert dependency error with `From` only where it has one meaning in the crate. Where it can
   come from several operations, wrap it with `map_err` into variant of the operation
-- Never store or return error as `String` or as `Box<dyn Error>`
+- Never store or return error as `String` or `Box<dyn Error>`, or flatten error into `String`
+  inside error variant via `.to_string()` or `format!()`. Convert error to string only where text is
+  shown, logged or built as part of string
 - Read text into closed set with `FromStr` where text arrives. Read error returned for text
   matching none of the values as unknown, so rest of input still usable
 
