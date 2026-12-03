@@ -82,6 +82,10 @@ description: Design or plan shape of change or system: modules, layers, interfac
   only slower
 - Make derived form, e.g. source data formatted for one consumer or form for display, rebuildable
   from data from which it was derived. Never read it back as data
+- Design durable identity and links so display keys, order and hierarchy derive from data on read,
+  eliminating stored counters, renumbering and collisions by structure, e.g. derive top-level key
+  from row id (`#21`) and nested key from parent id and sibling order (`#10.3`), so un-nesting
+  clears parent link and yields `#21` without conflict
 - Make optimizations, caches and buffers smoothing jitter pluggable, so each can be removed and
   system tested without it
 - Compute expensive derived value, e.g. layout or measurements made on text, once per change of

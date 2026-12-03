@@ -3,6 +3,8 @@ name: storing-data
 description: Storing application data correctly
 ---
 
+- Store only durable facts and links, e.g. primary id and parent id, never columns that duplicate
+  values derivable on read, e.g. display number, child index or copy of parent field
 - Run every query against data store in component owning that collection or table, through
   the one place in project that runs queries. Create component for new collection or table in that
   place, shaped, named like existing components. Mapping, provider, worker or route
