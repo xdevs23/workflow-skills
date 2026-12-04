@@ -69,8 +69,8 @@ Claude Code only.
   opens with a line for Claude: the roaster, a side agent, wrote it, and Claude is to check each
   point, fix each point that holds, and say what shows that a point does not hold. A roast states
   what the transcript shows to be wrong, without advice or doubts of the roaster. During a turn,
-  Claude reads it with the next tool result. After you stopped Claude with Esc, the roast starts a
-  new turn. `/roast <point>` puts a point you found yourself into the roast. The roast leaves out
+  the roast waits until the turn ends. After you stopped Claude with Esc, the roast starts a new
+  turn. `/roast <point>` puts a point you found yourself into the roast. The roast leaves out
   each claim of the point that the transcript does not show. Where the transcript shows none of
   them, the Roast pane shows the reason in place of the roast, and you cannot send the roast. After
   `/idle-roast on`, Claude gets a roast of what blocks the work once it has been idle for about five

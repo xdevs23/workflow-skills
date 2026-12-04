@@ -21,28 +21,23 @@ import {
 import { SessionActivity } from './sessionState'
 import { runDetached } from './timedWork'
 
-/** Where the note for a pending text goes to the model. */
-export enum PendingTextPlace {
-  /** With a tool result, for a text that came while the turn ran. */
-  ToolResult = 'tool result',
-  /** Beside a prompt typed by the user, for a text that came before that prompt. */
-  BesidePrompt = 'beside prompt',
-}
-
 // The engine runs a prompt from a plugin only once the session is idle, so a text submitted as a
-// prompt during a long turn would reach the model only at the end of the turn.
+// prompt during a long turn reaches the model only at the end of the turn.
 
 /**
- * A feature that sends its texts to the main conversation with the next tool result of a turn, or
- * as a prompt while a prompt submitted by the plugin enters the session. Its note contains every
- * text waiting for the running session, and taking the note removes them. Only one of several
- * parallel calls returns a text, so the model reads it once. The line of the note goes to the
- * transcript once the note went to the model. A text submitted as a prompt shows in the chat as
- * that prompt.
+ * A feature whose texts wait for the running session, and go to the main conversation as a prompt
+ * while a prompt submitted by the plugin enters the session. A text submitted as a prompt shows in
+ * the chat as that prompt.
  */
-export type PendingTextSource = NoteSource<TextWithLine> & {
+export type WaitingTextSource = {
   /** Removes the texts waiting for the running session, and submits them as a prompt. */
   submit: () => Promise<void>
+  /** The toast for texts left unsent, with the reason given by the engine or the failure. */
+  describeNotSent: (reason: string) => string
+}
+
+/** A waiting text source that tells the user by a toast when a text added to it waits. */
+export type PendingTextSource = WaitingTextSource & {
   /** The toast for a text added after a turn stopped by the user, while the text waits. */
   waitingAfterStopToast: string
   /**
@@ -129,16 +124,15 @@ export async function submitWithNotesBeside(
 
 /**
  * Submits the waiting texts of each of `sources` as a prompt without waiting for it, while a prompt
- * submitted by the plugin enters the session. During a turn the texts wait for the next tool result
- * or the end of the turn. After a turn stopped by the user they wait for the next prompt of the
- * user, the next slash command typed by the user or the next tool result. While a pane that makes
- * the prompts submitted by the plugin wait is drawn, they wait for the next prompt of the user or
- * the close of that pane by the user. When
+ * submitted by the plugin enters the session. During a turn the texts wait for the end of the turn.
+ * After a turn stopped by the user they wait for the next prompt of the user or the next slash
+ * command typed by the user. While a pane that makes the prompts submitted by the plugin wait is
+ * drawn, they wait for the next prompt of the user or the close of that pane by the user. When
  * reading the state of the session or removing the texts fails, the texts wait the same way.
  */
 export function submitPendingTexts(
   $: EngineInterface,
-  sources: readonly PendingTextSource[],
+  sources: readonly WaitingTextSource[],
 ): void {
   for (const source of sources) {
     runDetached(

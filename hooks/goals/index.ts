@@ -14,7 +14,7 @@ import {
   MARK_GOAL_DONE_TOOL,
   UNMARK_GOAL_DONE_TOOL,
 } from './goalNames'
-import { addGoalChangesToToolResult, submitWithGoalChanges } from './goalReminderHooks'
+import { submitWithGoalChanges } from './goalReminderHooks'
 import {
   answerFailedGoalsPanePost,
   answerGoalsPanePost,
@@ -59,8 +59,6 @@ export function registerGoals(on: On, footer: PromptFooter, tools: PluginTools):
   const goalToolSpecs = tools.declare(GOAL_TOOL_SPECS)
   on('session.start', ($, e, next) => startGoals($, e, next, goalToolSpecs))
   on('classic.SessionStart', { source: SWITCHING_SOURCES }, readGoalsOfSwitchedSession)
-  // Registered before the tools of the goals, so the results of those tools contain the notes too.
-  on('tool.call', EVERY_EVENT, addGoalChangesToToolResult)
   on('prompt.submit', EVERY_EVENT, submitWithGoalChanges)
   on('tool.call', { tool: LIST_GOALS_TOOL }, listGoals).catch(denyGoalToolFailure)
   on('tool.call', { tool: ATTACH_TODO_TOOL }, attachTodo).catch(denyGoalToolFailure)

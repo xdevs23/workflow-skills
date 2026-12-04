@@ -1,4 +1,5 @@
-import type { Goal } from '../../types'
+import type { Board, Goal } from '../../types'
+import { openGoalsOf } from '../goals/board'
 import { compareEntries, isEntryAtOrUnder } from '../todoEntry'
 import type { EntryNumber } from '../todoEntry'
 
@@ -36,6 +37,23 @@ export function goalLinkOf(goal: Goal): GoalLink {
   const { id, number, text } = goal
 
   return { kind: IdeaLinkKind.Goal, goal: { id, number, text } }
+}
+
+/** The ideas read with the goal `link`: those of the goal, and the project ideas. */
+export function goalScopeOf(link: GoalLink): IdeasScope {
+  return { link, goalIds: new Set([link.goal.id]) }
+}
+
+/**
+ * The ideas read with the entry `link` on `board`: those of the entry, of the entries above it and
+ * of the open goals those entries are attached to, and the project ideas.
+ */
+export function entryScopeOf(link: EntryLink, board: Board): IdeasScope {
+  const goalIds = openGoalsOf(board)
+    .filter(goal => goal.todos.some(todo => isEntryAtOrUnder(link.entry, todo.number)))
+    .map(goal => goal.id)
+
+  return { link, goalIds: new Set(goalIds) }
 }
 
 export function isProjectLink(link: IdeaLink): link is ProjectLink {

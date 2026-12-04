@@ -1,6 +1,5 @@
 import type { HintKindName } from '../hintKind'
 import { AND_LIST } from '../listFormat'
-import { PendingTextPlace } from '../pendingTexts'
 import { JsonTextNotRead } from '../jsonText'
 import { DEBUG_LOG_NOTE } from '../failureToast'
 import type { HookSubject } from '../hookFailure'
@@ -47,14 +46,9 @@ export const ROAST_REFUSED_NOTICE =
   'The roaster refused this roast because it found your point unfounded, so you cannot send the ' +
   'roast.'
 
-const ROAST_SENT_LINE_OPENINGS: Record<PendingTextPlace, string> = {
-  [PendingTextPlace.ToolResult]: 'Roast sent to Claude with a tool result:',
-  [PendingTextPlace.BesidePrompt]: 'Roast sent to Claude beside your message:',
-}
-
-/** The line in the transcript that shows that `message`, a roast, went to Claude at `place`. */
-export function describeRoastSentLine(place: PendingTextPlace, message: string): string {
-  return `${ROAST_SENT_LINE_OPENINGS[place]}\n\n${message}`
+/** The line in the transcript showing that `message`, a roast, went to Claude beside a prompt. */
+export function describeRoastSentLine(message: string): string {
+  return `Roast sent to Claude beside your message:\n\n${message}`
 }
 
 export const COMMENT_LABEL = 'Comment'
@@ -286,12 +280,12 @@ export function describeIdleRoastNotWrittenToast(failure: RoastFailure): string 
 }
 
 /**
- * A roast written by a fork that did not go to Claude waits for the next message, or for the next
- * tool result when a turn is running.
+ * A roast written by a fork that did not go to Claude waits for the next message, or for the end of
+ * the turn when a turn is running.
  */
 const FORKED_ROAST_WAITS =
-  'It goes to Claude with your next message, or with the next tool result if a turn is running ' +
-  'by then.'
+  'It goes to Claude with your next message, or at the end of the turn if a turn is running by ' +
+  'then.'
 
 /** The toast for an idle roast that did not go to Claude for `reason` and waits again. */
 export function describeIdleRoastFailed(reason: string): string {

@@ -24,6 +24,14 @@ export function describeOpenGoalsNotSent(reason: string): string {
   )
 }
 
+/** The toast for goal changes left unsent at the end of a turn, with the reason. */
+export function describeGoalChangesNotSent(reason: string): string {
+  return (
+    `The changes to the goals could not be sent to Claude: ${reason}. ` +
+    'They go to Claude with your next message.'
+  )
+}
+
 const OPEN_GOALS_HEADING = '# Open goals, by priority (P0 most important)'
 
 /**

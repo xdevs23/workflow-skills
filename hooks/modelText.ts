@@ -1,5 +1,4 @@
 import type { Request } from '../types'
-import { PendingTextPlace } from './pendingTexts'
 import type { HookSubject } from './hookFailure'
 import { LIST_TOOL, SEND_TOOL } from './names'
 import { sortedByNumber } from './numbered'
@@ -12,8 +11,8 @@ import type { TextWithLine } from './sendToModel'
 export const ALL_CLOSED = 'Every request of this session is done or withdrawn.'
 
 const REPLY_DELIVERY =
-  'The reply from the user is sent to you later as a note with one of your tool results, or as a ' +
-  'new message from the user.'
+  'The reply from the user is sent to you later as a note beside a message from the user, or ' +
+  'as a new message from the user once your turn ends.'
 
 export const SEND_DESCRIPTION = [
   'Sends the user a request, such as to power-cycle a board, without waiting for it, so you keep',
@@ -82,22 +81,16 @@ export function describeReplies(done: readonly DoneRequest[]): string {
     .join('\n\n')
 }
 
-const REPLIES_SENT_LINE_OPENINGS: Record<PendingTextPlace, string> = {
-  [PendingTextPlace.ToolResult]: 'Requests marked done, sent to Claude with a tool result:',
-  [PendingTextPlace.BesidePrompt]: 'Requests marked done, sent to Claude beside your message:',
-}
+const REPLIES_SENT_LINE_OPENING = 'Requests marked done, sent to Claude beside your message:'
 
 /**
- * The note that sends the model `done` at `place`, with the line that shows the requests and
+ * The note that sends the model `done` beside a prompt, with the line that shows the requests and
  * their replies in the transcript.
  */
-export function describeRepliesNote(
-  place: PendingTextPlace,
-  done: readonly DoneRequest[],
-): TextWithLine {
+export function describeRepliesNote(done: readonly DoneRequest[]): TextWithLine {
   return {
     text: describeReplies(done),
-    line: [REPLIES_SENT_LINE_OPENINGS[place], ...done.map(describeDoneRequest)].join('\n\n'),
+    line: [REPLIES_SENT_LINE_OPENING, ...done.map(describeDoneRequest)].join('\n\n'),
   }
 }
 

@@ -62,9 +62,14 @@ export function describeIdeas(target: EntryOrGoalLink, read: ReadIdeas): string 
           `${RECORD_IDEA_TOOL} has not stored words of the user that ${GET_IDEAS_TOOL} lists for ` +
             `${describeIdeaLink(target)}.`,
         ]
-      : groupUnderLinks(read.ideas).map(describeIdeasUnderLink)
+      : [describeIdeasUnderLinks(read.ideas)]
 
   return [...ideaLines, ...read.unreadableKeys.map(describeUnreadableRecord)].join('\n\n')
+}
+
+/** `ideas` under their links, each link in the order of its first idea, each idea with its date. */
+export function describeIdeasUnderLinks(ideas: readonly Idea[]): string {
+  return groupUnderLinks(ideas).map(describeIdeasUnderLink).join('\n\n')
 }
 
 /** Ideas that share the entry, goal or what the project idea was for, as written in the list. */

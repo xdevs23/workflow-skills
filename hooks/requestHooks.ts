@@ -18,7 +18,6 @@ import type {
 import { registerCommandShowingRejection } from './commandRegistration'
 import { isMainConversation } from './conversation'
 import { deliverReplies, recordReplyAndDeliver } from './delivery'
-import { PendingTextPlace } from './pendingTexts'
 import { CommandRegistrar, type PluginCommand } from './pluginCommand'
 import { denyFailedHook } from './hookFailure'
 import {
@@ -204,12 +203,7 @@ export async function submitWithReplies(
       return deliverReplies($, sessionId, async done =>
         done.length === 0
           ? { result: await next(e), isAccepted: false }
-          : submitWithNoteAndLine(
-              $,
-              e,
-              next,
-              describeRepliesNote(PendingTextPlace.BesidePrompt, done),
-            ),
+          : submitWithNoteAndLine($, e, next, describeRepliesNote(done)),
       )
     },
     message => {

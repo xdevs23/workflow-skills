@@ -2,7 +2,6 @@ import { MARK_GOAL_DONE_TOOL } from '../goals/goalNames'
 import { RECORD_IDEA_TOOL } from '../ideas/ideaNames'
 import { ATTACHMENT_NOTATION, describeIdeaLink } from '../ideas/ideaTexts'
 import type { RecordedWords } from '../ideas/wordsOfSession'
-import { PendingTextPlace } from '../pendingTexts'
 import type { RunningAgent } from '../runningAgents'
 import type { MessageAsRead } from './messagesUnseenByFork'
 import type { AgentPendingRoast } from './roastState'
@@ -263,22 +262,17 @@ export const SELF_CHECK_ROAST_PROMPT =
   `premise that the transcript shows to be wrong. ${NOT_A_POINT} ` +
   `${ROAST_CONTENT_WITHOUT_REPEATS} ${ROAST_TAKEOVER_OR_NO_POINT_REPLY}`
 
-const ROAST_SENT_AT: Record<PendingTextPlace, string> = {
-  [PendingTextPlace.ToolResult]: 'They forwarded it while you worked.',
-  [PendingTextPlace.BesidePrompt]: 'They forwarded it before this message.',
-}
-
 const READ_ROAST_FIRST = 'Read the roast before you go on:'
 
 /**
- * The note at `place` that sends the model `message`: a roast forwarded by the user, with the
+ * The note beside a prompt that sends the model `message`: a roast forwarded by the user, with the
  * comment that the user typed before it.
  */
-export function describeRoastNote(place: PendingTextPlace, message: string): string {
+export function describeRoastNote(message: string): string {
   return (
     'The user forwarded you the following roast about your work, after the comment they typed, ' +
-    'if any. ' +
-    `${ROAST_SENT_AT[place]} ${READ_ROAST_FIRST}\n\n${message}`
+    'if any. They forwarded it before this message. ' +
+    `${READ_ROAST_FIRST}\n\n${message}`
   )
 }
 

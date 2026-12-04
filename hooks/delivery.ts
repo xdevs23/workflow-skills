@@ -1,16 +1,16 @@
 import type { EngineInterface } from 'claude-code'
 
 import type { Reply, Request } from '../types'
-import { PendingTextPlace, submitAddedText } from './pendingTexts'
+import { submitAddedText } from './pendingTexts'
 import type { PendingTextSource } from './pendingTexts'
-import { describeReplies, describeRepliesNote } from './modelText'
+import { describeReplies } from './modelText'
 import { undeliveredRepliesOf } from './requests'
 import type { DoneRequest } from './requests'
 import { awaitingSessionOf } from './requestSession'
 import { saveDelivery, saveReply } from './requestStore'
-import { handleStoreFailure, toastStoreFailure } from './requestStoreFailure'
+import { toastStoreFailure } from './requestStoreFailure'
 import { PromptOutcome, isPromptEntered, submitToSession } from './sendToModel'
-import type { Delivery, TextWithLine } from './sendToModel'
+import type { Delivery } from './sendToModel'
 import {
   claimReplies,
   loadRequestsFromStore,
@@ -23,7 +23,7 @@ import {
  * Hands the replies not yet read by the session `sessionId` to `send`, together with the requests
  * of that session, and stores them as delivered once `send` reports them accepted. `send` runs also
  * when the list of replies is empty. Replies another delivery of the session is sending
- * are left to that delivery, so parallel tool calls give each reply to the model once.
+ * are left to that delivery, so parallel deliveries give each reply to the model once.
  */
 export async function deliverReplies<T>(
   $: EngineInterface,
@@ -90,7 +90,6 @@ export async function recordReplyAndDeliver(
 /** The replies to the requests of the session, as a source of texts sent to the model. */
 export function repliesSource($: EngineInterface): PendingTextSource {
   return {
-    takeNote: () => takeRepliesNote($),
     submit: () => submitReplies($),
     describeNotSent: describeRepliesNotSent,
     waitingAfterStopToast: REPLIES_WAITING_AFTER_STOP,
@@ -112,31 +111,7 @@ function describeRepliesWaitingForPane(paneTitle: string): string {
 function describeRepliesNotSent(reason: string): string {
   return (
     `This plugin could not tell Claude which requests you marked done: ${reason}. ` +
-    'It sends them with your next prompt or the next tool result.'
-  )
-}
-
-async function takeRepliesNote($: EngineInterface): Promise<TextWithLine | undefined> {
-  const sessionId = await awaitingSessionOf($)
-  if (sessionId === null) {
-    return undefined
-  }
-
-  return handleStoreFailure(
-    $,
-    () =>
-      deliverReplies($, sessionId, async done => ({
-        result:
-          done.length === 0
-            ? undefined
-            : describeRepliesNote(PendingTextPlace.ToolResult, done),
-        isAccepted: true,
-      })),
-    message => {
-      $.ui.toast(message)
-
-      return undefined
-    },
+    'It sends them with your next prompt or at the end of the next turn.'
   )
 }
 

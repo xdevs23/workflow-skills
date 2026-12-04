@@ -2,15 +2,8 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, MatchedHook, On, Timer } from 'claude-code'
 
 import type { Reminder, TimedRemindersHandled } from '../../types'
-import { EVERY_EVENT } from '../everyEvent'
-import type { EveryEvent } from '../everyEvent'
 import { showFailure } from '../failureToast'
-import {
-  PromptOutcome,
-  callToolWithNote,
-  logSentLine,
-  submitToSessionOrRestore,
-} from '../sendToModel'
+import { PromptOutcome, submitToSessionOrRestore } from '../sendToModel'
 import { ofSession, updateOfSession } from '../sessionBoundState'
 import { SWITCHING_SOURCES } from '../sessionSources'
 import { readCanSubmitPluginPrompt } from '../promptWaits'
@@ -23,17 +16,17 @@ import type { TimeSettings } from './timeKind'
 
 // The delivery of the reminders of the kind "every". Their due times follow the time the reminder
 // was added at equal intervals, so they are computed from the record whenever it is read. A due
-// time that passes during a turn goes with the next tool result of the main conversation, and
-// otherwise with a prompt once the session is idle. Every change of the handled times also puts
-// the next due time of each reminder switched on into the state, where its card shows it.
+// time goes with a prompt once the session is idle, so a due time that passes during a turn goes
+// at the end of the turn. Every change of the handled times also puts the next due time of each
+// reminder switched on into the state, where its card shows it.
 
 type TimedReminder = ReminderOfKind<TimeSettings>
 
 /** The toast for timed reminders that could not be sent, with the message of the failure. */
 function describeTimedRemindersFailed(message: string): string {
   return (
-    `The reminders due could not be sent to Claude: ${message}. They are sent with the next ` +
-    'tool result, or at the next due time.'
+    `The reminders due could not be sent to Claude: ${message}. They are sent at the end of the ` +
+    'next turn, or at the next due time.'
   )
 }
 
@@ -54,7 +47,6 @@ type TakenReminders = { due: TimedReminder[]; before: TimedRemindersHandled; at:
 /** Registers the hooks that send the reminders of the kind "every" when they are due. */
 export function registerTimeCadence(on: On): void {
   on('classic.SessionStart', { source: SWITCHING_SOURCES }, watchAfterSwitch)
-  on('tool.call', EVERY_EVENT, addDueRemindersToToolResult)
 }
 
 /** Waits for the reminders switched on among `reminders`, read into the state by the core. */
@@ -77,22 +69,9 @@ const watchAfterSwitch: MatchedHook<
   return next(e)
 }
 
-// The note is taken once the tool ran, so no hook beneath can drop it, and nothing is restored.
-const addDueRemindersToToolResult: MatchedHook<'tool.call', EveryEvent> = ($, e, next) =>
-  callToolWithNote(e, next, async () => {
-    const sessionId = await $.session.id()
-    const taken = await takeDueReminders($, sessionId, await readEnabledReminders($, TIME_KIND))
-    const note = taken === undefined ? undefined : describeReminderNote(taken.due)
-    if (note !== undefined) {
-      logSentLine($, note.line)
-    }
-
-    return note?.text
-  })
-
 /**
  * Waits again, without blocking the caller, for the due times of the reminders of the running
- * session. A due time that passed during a turn and went with no tool result is sent at once.
+ * session. A due time that passed during a turn is sent at once.
  */
 export function watchTimedReminders($: EngineInterface): void {
   runDetached($, () => watchRunningSession($), describeTimedRemindersFailed)
@@ -127,10 +106,9 @@ async function watchReminders(
 
 /**
  * Sends the reminders due as a prompt that starts a turn, while a prompt submitted by the plugin
- * enters the session. During a turn and after a turn stopped by the user they go with the next
- * tool result. The end of the next turn, a slash command typed by the user after the stop, or the
- * close by the user of a pane that makes the prompts submitted by the plugin wait starts the wait
- * again.
+ * enters the session. During a turn and after a turn stopped by the user they wait. The end of the
+ * next turn, a slash command typed by the user after the stop, or the close by the user of a pane
+ * that makes the prompts submitted by the plugin wait starts the wait again.
  */
 async function sendAtDueTime($: EngineInterface): Promise<void> {
   if (!(await readCanSubmitPluginPrompt($))) {

@@ -11,7 +11,7 @@ import type {
 import { isMainConversation } from '../conversation'
 import { denyFailedHook, denyFailedUse } from '../hookFailure'
 import type { ToolArguments } from '../inputs'
-import { toolName } from '../names'
+import { logSentLine } from '../sendToModel'
 import { Outcome } from './board'
 import type {
   AttachRefused,
@@ -43,6 +43,8 @@ import {
   UNMARK_GOAL_DONE,
   UNMARK_GOAL_DONE_TOOL,
 } from './goalNames'
+import { describeGoalChangesSent } from './goalReminders'
+import { exchangeSeenBoard } from './goalState'
 import {
   ATTACH_PROBLEMS,
   ATTACH_TODO_SCHEMA,
@@ -107,11 +109,6 @@ export const GOAL_TOOL_SPECS: readonly ToolSpec[] = [
   },
 ]
 
-/** The tools of the goals board, as the engine lists them. */
-export const GOAL_TOOLS: ReadonlySet<string> = new Set(
-  GOAL_TOOL_SPECS.map(tool => toolName(tool.name)),
-)
-
 /**
  * How a tool of the main conversation that changes a goal reads its input and describes its
  * change.
@@ -157,18 +154,34 @@ const UNMARKING: GoalChangeTool<GoalInput> = {
 }
 
 // A subagent reads the goals too, so it can check its work against them. It works on a task of its
-// own, so only the main conversation gets the notes on open goals.
+// own, so only the main conversation gets the notes on open goals and counts the board as seen.
+// Seen here, the board is not sent again as a prompt of its own at the end of the turn.
 export const listGoals: MatchedHook<'tool.call', { tool: typeof LIST_GOALS_TOOL }> = async (
   $,
   e,
 ) => {
-  const read = await readBoardOfSession($, await $.session.id())
+  const sessionId = await $.session.id()
+  const read = await readBoardOfSession($, sessionId)
   if (read.outcome !== Outcome.Read) {
     return denyFailedUse($, GOAL_TOOLS_SUBJECT, read.failure)
   }
-  const listed = describeGoals(read.board, await $.clock.now())
+  const { board } = read
+  const readAt = await $.clock.now()
+  const listed = describeGoals(board, readAt)
+  if (!isMainConversation(e)) {
+    return { result: listed }
+  }
+  const result = withNotesOnOpenGoals(board, listed)
+  const seenBefore = await exchangeSeenBoard($, sessionId, board)
+  // A model that saw no board before is told of no change, since the list holds every open goal.
+  const changes =
+    seenBefore === null ? undefined : describeGoalChangesSent(seenBefore, board, readAt)
+  if (changes === undefined) {
+    return { result }
+  }
+  logSentLine($, changes.line)
 
-  return { result: isMainConversation(e) ? withNotesOnOpenGoals(read.board, listed) : listed }
+  return { result, context: [changes.text] }
 }
 
 export const attachTodo: MatchedHook<'tool.call', { tool: typeof ATTACH_TODO_TOOL }> = ($, e) =>

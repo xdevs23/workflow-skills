@@ -2,7 +2,7 @@ import type { EngineInterface } from 'claude-code'
 
 import { messageOf } from '../errorMessage'
 import { showFailure } from '../failureToast'
-import { PendingTextPlace, submitAddedText } from '../pendingTexts'
+import { submitAddedText } from '../pendingTexts'
 import type { PendingTextSource, PromptNoteSource, TakenNote } from '../pendingTexts'
 import { PromptOutcome, submitToSessionOrRestore } from '../sendToModel'
 import type { TextWithLine } from '../sendToModel'
@@ -40,8 +40,8 @@ import {
 type PendingRoastDelivery = {
   /** The text of the prompt that the roast goes to the model in. */
   prompt: string
-  /** The note at `place` that sends the model the roast, with the line that shows the roast. */
-  noteAt: (place: PendingTextPlace) => TextWithLine
+  /** The note beside a prompt that sends the model the roast, with the line that shows it. */
+  note: TextWithLine
   /** Puts the roast back where it waits for the next try. */
   restore: () => Promise<void>
   /** The toast for the roast left unsent, with the reason. */
@@ -51,7 +51,6 @@ type PendingRoastDelivery = {
 /** The roasts that have not gone to the model yet, as a source of texts sent to the model. */
 export function roastsSource($: EngineInterface): PendingTextSource & PromptNoteSource {
   return {
-    takeNote: () => takeRoastsNote($),
     takeNoteBesidePrompt: () => takeRoastsBesidePrompt($),
     submit: () => submitPendingRoasts($),
     describeNotSent: describeRoastNotSent,
@@ -91,12 +90,6 @@ export async function deliverRoast($: EngineInterface, roast: PendingRoast): Pro
   submitAddedText($, roastsSource($))
 }
 
-async function takeRoastsNote($: EngineInterface): Promise<TextWithLine | undefined> {
-  const taken = await takeRoastsOfRunningSession($)
-
-  return taken.length === 0 ? undefined : describeRoasts($, taken, PendingTextPlace.ToolResult)
-}
-
 /**
  * Removes the pending roasts of the running session, and returns their note beside a prompt typed
  * by the user, with the function that puts them back.
@@ -107,7 +100,7 @@ async function takeRoastsBesidePrompt($: EngineInterface): Promise<TakenNote | u
   return taken.length === 0
     ? undefined
     : {
-      note: describeRoasts($, taken, PendingTextPlace.BesidePrompt),
+      note: describeRoasts($, taken),
       restore: async () => {
         for (const roast of taken) {
           await deliveryOf($, roast).restore()
@@ -116,13 +109,9 @@ async function takeRoastsBesidePrompt($: EngineInterface): Promise<TakenNote | u
     }
 }
 
-/** The note at `place` that sends the model every roast of `roasts`, with their lines. */
-function describeRoasts(
-  $: EngineInterface,
-  roasts: readonly PendingRoast[],
-  place: PendingTextPlace,
-): TextWithLine {
-  const notes = roasts.map(roast => deliveryOf($, roast).noteAt(place))
+/** The note beside a prompt that sends the model every roast of `roasts`, with their lines. */
+function describeRoasts($: EngineInterface, roasts: readonly PendingRoast[]): TextWithLine {
+  const notes = roasts.map(roast => deliveryOf($, roast).note)
 
   return {
     text: notes.map(note => note.text).join('\n\n'),
@@ -166,7 +155,7 @@ async function submitRoast($: EngineInterface, roast: PendingRoast): Promise<voi
 /**
  * The delivery of `roast`. A roast from the Roast pane goes back into the pane, and a roast written
  * by the idle roast, for a compaction, by the self-check or about a subagent waits again for the
- * next prompt or tool result.
+ * next prompt or the end of the next turn.
  */
 function deliveryOf($: EngineInterface, roast: PendingRoast): PendingRoastDelivery {
   switch (roast.source) {
@@ -175,10 +164,7 @@ function deliveryOf($: EngineInterface, roast: PendingRoast): PendingRoastDelive
 
       return {
         prompt: message,
-        noteAt: place => ({
-          text: describeRoastNote(place, message),
-          line: describeRoastSentLine(place, message),
-        }),
+        note: { text: describeRoastNote(message), line: describeRoastSentLine(message) },
         restore: async () => {
           await setRoastOfRun($, roast, roast.written)
           await openRoastPane($)
@@ -229,7 +215,7 @@ function forkedRoastDelivery(
 ): PendingRoastDelivery {
   return {
     prompt: message,
-    noteAt: place => ({ text: message, line: describeRoastSentLine(place, message) }),
+    note: { text: message, line: describeRoastSentLine(message) },
     restore: () => addPendingRoast($, roast),
     describeNotSent,
   }

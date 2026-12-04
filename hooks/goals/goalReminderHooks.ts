@@ -3,20 +3,29 @@ import type { EngineInterface, MatchedHook } from 'claude-code'
 import type { Board } from '../../types'
 import type { CompactionNote, CompactionNoteSource } from '../afterCompaction'
 import type { EveryEvent } from '../everyEvent'
-import { callToolWithNote, logSentLine, submitWithNoteAndLineOrRestore } from '../sendToModel'
+import { showFailure } from '../failureToast'
+import type { WaitingTextSource } from '../pendingTexts'
+import {
+  PromptOutcome,
+  submitToSessionOrRestore,
+  submitWithNoteAndLineOrRestore,
+} from '../sendToModel'
 import type { TextWithLine } from '../sendToModel'
 import { Outcome } from './board'
 import { listOpenGoals, readBoardToRemind } from './goalReminderBoard'
-import { describeGoalChangesSent, describeOpenGoalsNotSent } from './goalReminders'
+import {
+  describeGoalChangesNotSent,
+  describeGoalChangesSent,
+  describeOpenGoalsNotSent,
+} from './goalReminders'
 import { exchangeSeenBoard, readBoardInState, readSeenBoard, restoreSeenBoard } from './goalState'
-import { GOAL_TOOLS } from './goalTools'
 import { withNotesOnOpenGoals } from './goalToolTexts'
 
 /**
- * The changes from the board `before` the model saw to the board `after`. `note` is `text` ended by
- * `withNotesOnOpenGoals`.
+ * The changes from the board `before` the model saw to the board `after`, as `note` sends them,
+ * ended by `withNotesOnOpenGoals`.
  */
-type GoalChanges = TextWithLine & { note: string; before: Board | null; after: Board }
+type GoalChanges = { note: TextWithLine; before: Board | null; after: Board }
 
 /** The open goals and the changes before them, sent to the main conversation after a compaction. */
 export function openGoalsAfterCompaction($: EngineInterface): CompactionNoteSource {
@@ -40,19 +49,36 @@ async function takeOpenGoals($: EngineInterface): Promise<CompactionNote | undef
     : { ...sent, restore: () => restoreSeenBoard($, sessionId, seenBefore, board) }
 }
 
-// The note is taken once the tool ran, so no hook beneath can drop it, and nothing is restored. The
-// result returned by a goal tool ends with the notes on open goals, so the note to it goes without
-// them.
-export const addGoalChangesToToolResult: MatchedHook<'tool.call', EveryEvent> = ($, e, next) =>
-  callToolWithNote(e, next, async () => {
-    const changes = await takeGoalChanges($, await $.session.id())
-    if (changes === undefined) {
-      return undefined
-    }
-    logSentLine($, changes.line)
+/**
+ * The changes to the goals made since the model saw the board, as a source of texts that wait for
+ * the end of a turn. A change made during a turn goes beside no prompt of that turn, so it goes as
+ * a prompt of its own once the session accepts one.
+ */
+export function goalChangesSource($: EngineInterface): WaitingTextSource {
+  return { submit: () => submitGoalChanges($), describeNotSent: describeGoalChangesNotSent }
+}
 
-    return GOAL_TOOLS.has(e.tool) ? changes.text : changes.note
-  })
+/**
+ * Submits the changes to the goals that the model has not seen as a prompt of the plugin. The board
+ * counts as seen once taken, so the prompt itself goes without them.
+ */
+async function submitGoalChanges($: EngineInterface): Promise<void> {
+  const sessionId = await $.session.id()
+  const changes = await takeGoalChanges($, sessionId)
+  if (changes === undefined) {
+    return
+  }
+  // The prompt shows in the transcript itself, so it is sent without a transcript line.
+  const submitted = await submitToSessionOrRestore(
+    $,
+    sessionId,
+    { text: changes.note.text },
+    () => restoreSeenBoard($, sessionId, changes.before, changes.after),
+  )
+  if (submitted.outcome === PromptOutcome.Dropped) {
+    showFailure($, describeGoalChangesNotSent(submitted.reason))
+  }
+}
 
 // A command may run without the model, so the note waits for the next prompt that is sent to the
 // model. The plugin's own prompts take the note too, since the model reads them as well.
@@ -66,12 +92,8 @@ export const submitWithGoalChanges: MatchedHook<'prompt.submit', EveryEvent> = a
   if (changes === undefined) {
     return next(e)
   }
-  const delivery = await submitWithNoteAndLineOrRestore(
-    $,
-    e,
-    next,
-    { text: changes.note, line: changes.line },
-    () => restoreSeenBoard($, sessionId, changes.before, changes.after),
+  const delivery = await submitWithNoteAndLineOrRestore($, e, next, changes.note, () =>
+    restoreSeenBoard($, sessionId, changes.before, changes.after),
   )
 
   return delivery.result
@@ -101,5 +123,9 @@ async function takeGoalChanges(
 
   return sent === undefined
     ? undefined
-    : { ...sent, note: withNotesOnOpenGoals(board, sent.text), before, after: board }
+    : {
+        note: { text: withNotesOnOpenGoals(board, sent.text), line: sent.line },
+        before,
+        after: board,
+      }
 }

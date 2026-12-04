@@ -6,10 +6,9 @@ import type { HintKindName } from './hintKind'
 import { markHintKindsSentInTurn } from './hintState'
 import { writeHintTextsWithEachStepOnce } from './hintText'
 import type { HintText } from './hintText'
-import { PendingTextPlace, submitAddedText } from './pendingTexts'
+import { submitAddedText } from './pendingTexts'
 import type { PendingTextSource, PromptNoteSource, TakenNote } from './pendingTexts'
 import { PromptOutcome, submitToSessionOrRestore } from './sendToModel'
-import type { TextWithLine } from './sendToModel'
 import { updateOfSession } from './sessionBoundState'
 
 /** A note on the hints of `kinds` that has not gone to the model of the session `sessionId` yet. */
@@ -29,10 +28,7 @@ export function writeHintNote(texts: readonly HintText[]): string {
   return [...writeHintTextsWithEachStepOnce(texts), HINT_CLOSING].join('\n\n')
 }
 
-const HINT_SENT_LINE_OPENINGS: Record<PendingTextPlace, string> = {
-  [PendingTextPlace.ToolResult]: 'Hint sent to Claude with a tool result:',
-  [PendingTextPlace.BesidePrompt]: 'Hint sent to Claude beside your message:',
-}
+const HINT_SENT_LINE_OPENING = 'Hint sent to Claude beside your message:'
 
 const HINT_NOTE_WAITING_AFTER_STOP =
   "The hint on Claude's last turn is sent to Claude once you type a slash command or send a " +
@@ -49,7 +45,7 @@ function describeHintNoteWaitingForPane(paneTitle: string): string {
 function describeHintNoteNotSent(reason: string): string {
   return (
     `The hint on Claude's last turn was not sent to Claude: ${reason}. It goes to Claude with ` +
-    'your next message, or with the next tool result if a turn is running by then.'
+    'your next message, or at the end of the turn if a turn is running by then.'
   )
 }
 
@@ -60,11 +56,6 @@ const HINT_NOTE_OF_OTHER_SESSION =
 /** The hint notes that have not gone to the model yet, as a source of texts sent to the model. */
 export function hintNotesSource($: EngineInterface): PendingTextSource & PromptNoteSource {
   return {
-    takeNote: async () => {
-      const taken = await takePendingHintNote($)
-
-      return taken && noteAt(taken, PendingTextPlace.ToolResult)
-    },
     takeNoteBesidePrompt: () => takeHintNoteBesidePrompt($),
     submit: () => submitPendingHintNote($),
     describeNotSent: describeHintNoteNotSent,
@@ -133,16 +124,12 @@ async function takePendingHintNote($: EngineInterface): Promise<PendingHintNote 
   return taken
 }
 
-function noteAt({ text }: PendingHintNote, place: PendingTextPlace): TextWithLine {
-  return { text, line: `${HINT_SENT_LINE_OPENINGS[place]} ${text}` }
-}
-
 async function takeHintNoteBesidePrompt($: EngineInterface): Promise<TakenNote | undefined> {
   const taken = await takePendingHintNote($)
 
   return (
     taken && {
-      note: noteAt(taken, PendingTextPlace.BesidePrompt),
+      note: { text: taken.text, line: `${HINT_SENT_LINE_OPENING} ${taken.text}` },
       restore: () => addPendingHintNote($, taken),
     }
   )

@@ -92,8 +92,8 @@ export async function readSeenBoard($: EngineInterface, sessionId: string): Prom
 
 /**
  * Records `board` as seen by the model of the session `sessionId`, and returns the board it saw
- * before, or null when it saw none. One update does both, so of parallel tool results that read
- * the same board, only one is given the changes.
+ * before, or null when it saw none. One update does both, so of parallel prompts that read the
+ * same board, only one is given the changes.
  */
 export async function exchangeSeenBoard(
   $: EngineInterface,

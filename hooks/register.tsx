@@ -1,6 +1,7 @@
 import type { EngineInterface, Register } from 'claude-code'
 
 import { compactWithNotes } from './afterCompaction'
+import { registerAgentBriefing } from './agentBriefing'
 import { registerAgentMode } from './agentMode'
 import { agentModeNotes } from './agentMode/agentModeNotes'
 import { registerAutonomy } from './autonomy'
@@ -13,13 +14,13 @@ import {
 import { repliesSource } from './delivery'
 import { EVERY_EVENT } from './everyEvent'
 import { registerGoals } from './goals'
-import { openGoalsAfterCompaction } from './goals/goalReminderHooks'
+import { goalChangesSource, openGoalsAfterCompaction } from './goals/goalReminderHooks'
 import {
   callToolWithPendingTexts,
   submitPendingTexts,
   submitWithPendingTexts,
 } from './pendingTexts'
-import type { PendingTextSource } from './pendingTexts'
+import type { WaitingTextSource } from './pendingTexts'
 import { forgetHintKindsSentInTurn } from './hintState'
 import { hintNotesSource } from './hintNoteDelivery'
 import { queueHintRoastOnHintPhrase } from './hints'
@@ -87,14 +88,11 @@ export const register: Register = on => {
       ...settingNotesOf($).map(notes => notes.afterCompaction),
     ]),
   )
-  // Registered before the tools of this plugin, so their results also contain the pending texts.
+  // Registered before the tools of this plugin, so their results also contain the setting notes. A
+  // switch of a setting takes effect at once, and every other text waits for the end of the turn.
   on('tool.call', EVERY_EVENT, ($, e, next) =>
-    callToolWithPendingTexts($, e, next, [
-      ...pendingTextSourcesOf($),
-      ...settingNotesOf($).map(notes => notes.noteSource),
-    ]),
+    callToolWithPendingTexts($, e, next, settingNotesOf($).map(notes => notes.noteSource)),
   )
-  // Registered before the tools of this plugin, so it denies a call before the tool runs.
   registerNeededSkills(on)
   registerQuestionToolRefusal(on)
   on('tool.call', { tool: SEND_TOOL }, sendRequest).catch(denyHookFailure)
@@ -146,12 +144,13 @@ export const register: Register = on => {
   )
   registerRoast(on, [LEAD_AGENT])
   registerIdeas(on, footer, tools)
+  registerAgentBriefing(on)
 }
 
-// The engine passes `$` only to a function named at the call, so each feature that sends texts with
-// the next tool result is named here.
-function pendingTextSourcesOf($: EngineInterface): PendingTextSource[] {
-  return [repliesSource($), roastsSource($), hintNotesSource($)]
+// The engine passes `$` only to a function named at the call, so each feature whose texts wait for
+// the session to accept prompts submitted by the plugin is named here.
+function waitingTextSourcesOf($: EngineInterface): WaitingTextSource[] {
+  return [repliesSource($), roastsSource($), hintNotesSource($), goalChangesSource($)]
 }
 
 // The engine passes `$` only to a function named at the call, so each setting of the session sent
@@ -160,12 +159,10 @@ function settingNotesOf($: EngineInterface): SettingNotes[] {
   return [autonomyNotes($), agentModeNotes($)]
 }
 
-// The engine passes `$` only to a function named at the call, so each feature whose texts wait for
-// the session to accept prompts submitted by the plugin is named here. The end of every turn of the
-// main conversation, a slash command typed after a turn stopped by the user, and a pane closed by
-// the user that made the prompts submitted by the plugin wait call it.
+// The end of every turn of the main conversation, a slash command typed after a turn stopped by the
+// user, and a pane closed by the user that made the prompts submitted by the plugin wait call it.
 function sendTextsWaitingForSession($: EngineInterface): void {
-  submitPendingTexts($, pendingTextSourcesOf($))
+  submitPendingTexts($, waitingTextSourcesOf($))
   watchTimedReminders($)
   waitForSelfCheckDueTime($)
 }

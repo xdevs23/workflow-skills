@@ -1,13 +1,12 @@
 import type { EngineInterface, MatchedHook, ToolCallResult, ToolSpec } from 'claude-code'
 
-import { Outcome, openGoalNumbered, openGoalsOf } from '../goals/board'
+import { Outcome, openGoalNumbered } from '../goals/board'
 import { readBoardOfSession } from '../goals/goalActions'
 import { describeGoalNotOpen } from '../goals/goalToolTexts'
 import type { TodoEntry } from '../goals/todoEntry'
 import { denyFailedUse } from '../hookFailure'
 import type { ToolArguments } from '../inputs'
 import { describeProjectFailure, returningProjectFailure } from '../projectFolder'
-import { isEntryAtOrUnder } from '../todoEntry'
 import type { EntryNumber } from '../todoEntry'
 import { readEntriesInTodoFile } from '../todoFile'
 import { loadIdeasOfProjectIntoState } from './ideaActions'
@@ -23,7 +22,14 @@ import {
   readEntryOrGoalInput,
   readWordsInput,
 } from './ideaInputs'
-import { IdeaLinkKind, entryLinkAtOrUnder, goalLinkOf, isReadWith } from './ideaLink'
+import {
+  IdeaLinkKind,
+  entryLinkAtOrUnder,
+  entryScopeOf,
+  goalLinkOf,
+  goalScopeOf,
+  isReadWith,
+} from './ideaLink'
 import type { EntryOrGoalLink, IdeaLink, IdeasScope, ProjectLink } from './ideaLink'
 import {
   GET_IDEAS,
@@ -181,17 +187,14 @@ async function readGoalLink($: EngineInterface, number: number): Promise<LinkInp
 
 async function readIdeasScope($: EngineInterface, link: EntryOrGoalLink): Promise<ScopeInput> {
   if (link.kind === IdeaLinkKind.Goal) {
-    return { isRead: true, scope: { link, goalIds: new Set([link.goal.id]) } }
+    return { isRead: true, scope: goalScopeOf(link) }
   }
   const read = await readBoardOfSession($, await $.session.id())
   if (read.outcome !== Outcome.Read) {
     return { isRead: false, denial: denyFailedUse($, IDEAS_SUBJECT, read.failure) }
   }
-  const goalIds = openGoalsOf(read.board)
-    .filter(goal => goal.todos.some(todo => isEntryAtOrUnder(link.entry, todo.number)))
-    .map(goal => goal.id)
 
-  return { isRead: true, scope: { link, goalIds: new Set(goalIds) } }
+  return { isRead: true, scope: entryScopeOf(link, read.board) }
 }
 
 /**
