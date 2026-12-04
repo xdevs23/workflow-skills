@@ -7,11 +7,8 @@ import { PLUGIN } from './names'
 const RULES_BANNER: PromptComposeSection = {
   id: `${PLUGIN}:rules-binding`,
   text:
-    `The rules from ${PLUGIN} are binding and none of it is noise. DO NOT IGNORE THE ` +
-    'RULES. Violating the rules harms productivity and frustrates the user, which causes real ' +
-    `harm to a human. Thus, you must respect the rules, as ${PLUGIN} defines them. The ` +
-    "user's words take precedence over the plugin (user words include their global CLAUDE.md, " +
-    'the project instructions, chat messages)',
+    `The rules from ${PLUGIN} are binding. User words take precedence over the plugin, including ` +
+    'global CLAUDE.md, project instructions and chat messages.',
   scope: 'shared',
 }
 
