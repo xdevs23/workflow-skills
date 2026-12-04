@@ -7,19 +7,13 @@ import type { ToolArguments } from '../inputs'
 // The rule table calls that function, so a new kind plugs in by its file alone and the core, which
 // receives only matchers, contains no list of kinds.
 
-/** A tool call as the hooks read it, at `tool.call` or at `tool.check`. */
+/** A tool call as the hooks read it at `tool.call`, once the tool ran. */
 export type ToolCall = {
   /** The tool, as the model names it, such as `Bash`. */
   tool: string
-  /**
-   * The arguments of the call, as the model wrote them, such as `command` for Bash. Undefined for
-   * a call to a tool of this plugin, whose rows match by tool name only, and where the engine
-   * reports input that is not a record.
-   */
-  input: ToolArguments | undefined
-  /** The agent whose loop made the call. Absent in the main conversation. */
-  agentId?: string | undefined
-  /** Whether the tool holds the call read-only by its own check, which `tool.check` reports. */
+  /** The arguments of the call, as the model wrote them, such as `command` for Bash. */
+  input: ToolArguments
+  /** Whether the tool held the call read-only by its own check, as the result of the call says. */
   isReadOnly: boolean
 }
 
@@ -47,7 +41,7 @@ export function readTextArgument<Tool extends BuiltinToolName>(
   tools: readonly Tool[],
   argument: TextArgumentOf<Tool>,
 ): string | undefined {
-  const value = input?.[argument]
+  const value = input[argument]
 
   return tools.some(name => name === tool) && typeof value === 'string' ? value : undefined
 }

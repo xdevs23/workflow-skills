@@ -10,31 +10,31 @@ export type FilePatterns = {
   folders?: readonly string[]
 }
 
-/** Matches a call that writes a file whose path fits one of `patterns`. */
-export function writesFile({ names = [], folders = [] }: FilePatterns): Matcher {
+/** Matches a call that reads, edits or writes a file whose path fits one of `patterns`. */
+export function opensFile({ names = [], folders = [] }: FilePatterns): Matcher {
   const nameExpressions = names.map(nameExpressionOf)
 
   return seen => {
-    const written = writtenFileOf(seen)
+    const opened = openedFileOf(seen)
 
     return (
-      written !== undefined &&
-      (nameExpressions.some(expression => expression.test(written.name)) ||
-        written.folders.some(folder => folders.includes(folder)))
+      opened !== undefined &&
+      (nameExpressions.some(expression => expression.test(opened.name)) ||
+        opened.folders.some(folder => folders.includes(folder)))
     )
   }
 }
 
 /**
- * The name of the file written by the call of `seen`, and the folders it lies in below the project
+ * The name of the file opened by the call of `seen`, and the folders it lies in below the project
  * root. A file outside the root lies in no folder, so a folder above the project, such as one named
  * `tests`, does not match.
  */
-function writtenFileOf({
+function openedFileOf({
   call,
   projectRoot,
 }: SeenToolCall): { name: string; folders: readonly string[] } | undefined {
-  const path = readTextArgument(call, ['Edit', 'Write'], 'file_path')
+  const path = readTextArgument(call, ['Read', 'Edit', 'Write'], 'file_path')
   if (path === undefined) {
     return undefined
   }
