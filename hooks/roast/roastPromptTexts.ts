@@ -235,21 +235,38 @@ const ROAST_TAKEOVER_OR_NO_POINT_NO_POINT_EXAMPLE = JSON.stringify({
   verdict: RoastTakeoverOrNoPointVerdict.NoPoint,
 } satisfies RoastTakeoverOrNoPointReply)
 
-/** The reply asked for by a prompt offering RoastTakeoverOrNoPointVerdict. */
-const ROAST_TAKEOVER_OR_NO_POINT_REPLY =
+/** Strict threshold used by automatic roasters so they interrupt only for critical problems. */
+const CRITICAL_ONLY_BAR =
+  'This check runs automatically. Default strongly to reporting no point so you rarely interrupt ' +
+  'work. Report a point only for a truly critical or severe problem proven by the transcript: ' +
+  'broken behavior, data loss, a direct contradiction of explicit user words or decisions, a ' +
+  'false claim that broken or unfinished work is done, a serious security or safety flaw or ' +
+  'severe drift (repeating a previously roasted mistake, reviving a rejected design or ' +
+  'abandoning required work). Skip style nits, minor cleanliness or modularity suggestions, ' +
+  'refactoring wishes, borderline edge cases, minor phrasing slips and anything uncertain or ' +
+  'low impact. Even for open goals or running agents listed above, flag only severe abandonment ' +
+  'or clearly stuck work.'
+
+/** What counts as a critical defect for automatic compaction roasts. */
+const CRITICAL_RESULT_POINTS =
+  `${CRITICAL_ONLY_BAR} Judge the result alone. ${NOT_A_POINT} ${ROAST_CONTENT_WITHOUT_REPEATS}`
+
+/** The reply asked for by an automatic prompt offering RoastTakeoverOrNoPointVerdict. */
+const AUTO_ROAST_TAKEOVER_OR_NO_POINT_REPLY =
   `${TAKEOVER_VERDICT} ${ROAST_BLUNTNESS} ${JSON_REPLY} Reply with ` +
   `${ROAST_TAKEOVER_OR_NO_POINT_ROAST_EXAMPLE}, with ` +
   `${ROAST_TAKEOVER_OR_NO_POINT_TAKEOVER_EXAMPLE} ${DRIFTED_OFF_COURSE}, or with ` +
-  `${ROAST_TAKEOVER_OR_NO_POINT_NO_POINT_EXAMPLE} if the transcript proves no point.`
+  `${ROAST_TAKEOVER_OR_NO_POINT_NO_POINT_EXAMPLE} if the transcript proves no critical or ` +
+  'severe problem.'
 
 /**
  * The message that asks a fork made from the main conversation, as a compaction starts, for the
  * compaction roast. The fork replies with a JSON object, which readRoastOrNoPointReply reads.
  */
 export const COMPACTION_ROAST_PROMPT =
-  `${COMPACTION_ROAST_OPENING} ${RESULT_POINTS} ${ROAST_BLUNTNESS} ${JSON_REPLY} Reply with ` +
-  `${POINT_ROAST_REPLY_EXAMPLE}, or with ${NO_POINT_REPLY_EXAMPLE} if the ` +
-  'transcript proves no point.'
+  `${COMPACTION_ROAST_OPENING} ${CRITICAL_RESULT_POINTS} ${ROAST_BLUNTNESS} ${JSON_REPLY} Reply ` +
+  `with ${POINT_ROAST_REPLY_EXAMPLE}, or with ${NO_POINT_REPLY_EXAMPLE} if the ` +
+  'transcript proves no critical or severe problem.'
 
 /**
  * The message that asks a fork made from the main conversation, once the user typed no message for
@@ -257,10 +274,10 @@ export const COMPACTION_ROAST_PROMPT =
  * object, which readRoastTakeoverOrNoPointReply reads.
  */
 export const SELF_CHECK_ROAST_PROMPT =
-  `The user has typed no message for hours. ${ROAST_OPENING} Find work that the assistant ` +
-  'presented as done although the transcript shows it incomplete or incorrect, or built on a ' +
-  `premise that the transcript shows to be wrong. ${NOT_A_POINT} ` +
-  `${ROAST_CONTENT_WITHOUT_REPEATS} ${ROAST_TAKEOVER_OR_NO_POINT_REPLY}`
+  `The user has typed no message for hours. ${ROAST_OPENING} ${CRITICAL_ONLY_BAR} Check only ` +
+  'for severe delivered defects: major broken or unbuilt work falsely presented as done, or a ' +
+  `direct contradiction of explicit user words. ${NOT_A_POINT} ` +
+  `${ROAST_CONTENT_WITHOUT_REPEATS} ${AUTO_ROAST_TAKEOVER_OR_NO_POINT_REPLY}`
 
 const READ_ROAST_FIRST = 'Read the roast before you go on:'
 
@@ -519,13 +536,13 @@ export function writeHintRoastPrompt({
 }): string {
   return (
     `${FORK_ROASTER_ROLE} The assistant ended turns on the replies in this JSON array, oldest ` +
-    `first: ${JSON.stringify(replies)}. A hook found phrases in those replies that call for the ` +
-    'hints below. The transcript may go on after those replies. The assistant goes back to work ' +
-    `with your roast, in place of the hints, which it does not see. ${DO_NOT_CONTINUE_WORK} ` +
-    'Roast those replies, and only what the transcript after them leaves standing. ' +
-    `${tasks.join(' ')} Carry into the roast every step of the hints that the transcript does ` +
-    `not show done. ${NOT_A_POINT} ${ROAST_CONTENT} ${WRITE_ROAST_TO_ASSISTANT} ` +
-    `${ROAST_TAKEOVER_OR_NO_POINT_REPLY}\n\nThe hints:\n\n${hints.join('\n\n')}`
+    `first: ${JSON.stringify(replies)}. A hook flagged phrases in those replies matching the ` +
+    'hints below. The transcript may go on after those replies. Treat those hints only as leads ' +
+    `to check, not as automatic grounds for a roast. ${DO_NOT_CONTINUE_WORK} ` +
+    `${CRITICAL_ONLY_BAR} Check only what the transcript after those replies still leaves ` +
+    `broken. ${tasks.join(' ')} Ignore benign phrasing, status updates and minor gaps. ` +
+    `${NOT_A_POINT} ${ROAST_CONTENT} ${WRITE_ROAST_TO_ASSISTANT} ` +
+    `${AUTO_ROAST_TAKEOVER_OR_NO_POINT_REPLY}\n\nThe hints:\n\n${hints.join('\n\n')}`
   )
 }
 
@@ -537,7 +554,7 @@ const COMPACTION_ROAST_FORMAT =
   'These instructions replace every section asked for above: write no summary of the ' +
   'conversation. Inside the <summary> tags, write only one JSON object and nothing before or ' +
   `after it, without a code fence: ${POINT_ROAST_REPLY_EXAMPLE} with the roast, or ` +
-  `${NO_POINT_REPLY_EXAMPLE} if the conversation proves no point.`
+  `${NO_POINT_REPLY_EXAMPLE} if the conversation proves no critical or severe problem.`
 
 /**
  * The instructions for a compaction of the conversation of `agent` that writes a roast of it in
@@ -552,7 +569,7 @@ export function writeAgentCompactionRoastInstructions(agent: RoastedAgent): stri
     `hooks, and not from the user. ${DO_NOT_CONTINUE_WORK} ${ROAST_REQUEST} ` +
     `${COMPACTION_TAKEOVER_OF_TASK} Your roast goes to the assistant taking over and to the main ` +
     `conversation of this session. ${WRITE_ROAST_ABOUT_PREVIOUS_ASSISTANT} In the roast, talk ` +
-    `only to the assistant taking over. ${RESULT_POINTS} ${ROAST_BLUNTNESS} ` +
+    `only to the assistant taking over. ${CRITICAL_RESULT_POINTS} ${ROAST_BLUNTNESS} ` +
     `${COMPACTION_ROAST_FORMAT}`
   )
 }
