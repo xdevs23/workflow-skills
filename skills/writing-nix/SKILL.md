@@ -5,12 +5,12 @@ description: Write or change Nix code
 
 - Generate configuration files with `pkgs.formats`
 - Build with flakes
-- Make flake input use another input or another source with input overrides
-  (`inputs.<name>.follows`, `--override-input`)
-- Pass uncommitted changes to build through `path:` reference. Never add them to git for Nix
-- Let modules declare traits as typed enum options, enum constants in one types file
-- Let consumers read trait options with `or null`, derive defaults with `mkDefault`
-- Make state of traits printable
+- Point a flake input at another input or source with overrides (`inputs.<name>.follows`,
+  `--override-input`)
+- Pass uncommitted changes to builds via a `path:` reference. Never stage files in git just for Nix
+- Declare module traits as typed enum options with enum constants in one types file
+- Read trait options with `or null` in consumers and derive defaults with `mkDefault`
+- Make trait state printable
 
 ## Rules in other skills
 

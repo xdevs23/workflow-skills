@@ -1,29 +1,26 @@
 ---
 name: rule-bypass
-description: Review change for ways around rule or check
+description: Review a change for workarounds that evade a rule or check
 ---
 
-Review change for one thing only: places where it meets wording of rule or check and still gets
-result forbidden by rule.
+Review the change for one thing only: places that satisfy the wording of a rule or check while
+producing the forbidden result anyway.
 
-- Judge each rule handed to you, and each rule in instruction files of project, by what it's for.
-  Report every place where change defeats that purpose
-- Report forbidden form moved to where check does not look, e.g. cast hidden in helper, JSON round
-  trip returning untyped value, or type parameter used as unchecked cast
-- Report type widened so it no longer rejects wrong value, e.g. enum field turned back into plain
-  text, required field made optional, record turned into map
-- Report every silenced check, also one from before change in file edited by change: suppression
-  comment, excluded file or folder, disabled or lowered lint or compiler setting, warning left
-  standing, or test skipped or ignored where rules require it to run
-- Report swallowed error in new form, e.g. empty catch turned into catch that only logs, or catch
-  returning default value
-- Report test rewritten to match changed value in shipped code, where test only restated that
-  value
-- Report value written twice together with check that the two copies agree, where one definition
-  belongs
-- Report check written so it lets through the pattern after which it is named
-- Report limit chosen by code and presented as one set by outside system
-- Report term redefined until work passes, e.g. open decision called out of scope
-- Mark every finding of this lens as defect in change, to be fixed before change is done
-- In every finding, state defeated rule, quoted word for word, and shape that follows the rule by
-  what it's for
+- Judge every assigned rule and project instruction by purpose. Report every place that defeats
+  that purpose
+- Report forbidden forms hidden from checks, such as casts inside helpers, JSON round-trips
+  returning untyped values or type parameters used as unchecked casts
+- Report widened types that stop rejecting invalid values: enum fields turned into plain strings,
+  required fields made optional or records turned into maps
+- Report every silenced check in edited files (including pre-existing ones): suppression comments,
+  excluded files or folders, disabled or lowered lint/compiler settings, unresolved warnings or
+  skipped tests required to run
+- Report swallowed errors disguised in new forms: empty catch blocks changed to log-only catches or
+  catches returning default values
+- Report tests updated only to match a changed shipped value that the test merely restated
+- Report values duplicated alongside a sync check where a single definition belongs
+- Report checks written so loosely that they allow the exact pattern they claim to catch
+- Report code-chosen limits presented as external system limits
+- Report redefined terms used to pass review, such as labeling an open decision "out of scope"
+- Mark every finding from this lens as a defect to fix before the change is done
+- Quote the defeated rule verbatim in every finding and specify the compliant shape

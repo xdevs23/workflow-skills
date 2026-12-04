@@ -1,43 +1,40 @@
 ---
 name: report-plugin-issues
-description: Report skill, script, agent template or tool of workflow-skills plugin that fails, contradicts itself or blocks work
+description: Report a workflow-skills skill, script, agent template or tool that fails, contradicts itself or blocks work
 ---
 
-- File every problem found in plugin itself as issue on GitHub repository
-  `xdevs23/workflow-skills`, which contains plugin. Such problems include shipped script that fails
-  or wrongly judges input given to it, a check that stops run for reason not given in rules of
-  plugin, two rules that contradict each other, skill or template that describes something not
-  done by code, and tool or command named by plugin but missing
-- Never patch plugin's scripts silently to get past problem
-- When you work as stage that writes nothing, such as reviewer, report problem in your result.
-  Session that runs you files issue
+- File any bug in the plugin itself as a GitHub issue on `xdevs23/workflow-skills`: failing or
+  misjudging shipped scripts, undocumented blocking checks, contradictory rules, skills or
+  templates out of sync with code, or missing referenced tools/commands
+- Never silently patch plugin scripts to get past a problem
+- In a read-only stage (such as a reviewer), include the plugin bug in your output so the parent
+  session files the issue
 
 ## An issue that already exists
 
-- Problem already described by open issue goes there as comment, not as new issue:
-  `gh issue list --repo xdevs23/workflow-skills --search "<words>"`,
+- If an open issue already covers the problem, comment on it instead of opening a duplicate:
+  `gh issue list --repo xdevs23/workflow-skills --search "<words>"`
   `gh issue comment <number> --repo xdevs23/workflow-skills --body-file <file>`
 
 ## Contents of the issue
 
-- Title issue with problem in plain words
-- Describe one problem per issue
-- State version of plugin, from plugin manifest
-- Name skill, script, template or tool with problem
-- State what you did, what happened, and what should happen according to text of plugin. Quote
-  error message
+- Title the issue with the problem in plain words
+- Report one problem per issue
+- Include the plugin version from the manifest
+- Name the affected skill, script, template or tool
+- Describe what you did, what happened, what the plugin text specifies and quote the error message
 
 ## What to keep out
 
-- Keep out everything about project in which you work: name of project, its paths, code, data and
-  decisions, and people involved in it
-- Follow `workflow-skills:hygiene` for what must be kept out of public post
-- Rewrite every example and every quoted error into made-up one of same shape before it goes into
-  issue
+- Exclude everything about the project you were working on: project name, paths, code, data,
+  decisions and people involved
+- Follow `workflow-skills:hygiene` for public posts
+- Replace every example and quoted error with a synthetic equivalent of the same shape before
+  posting
 
 ## Filing
 
-- File issue with
-  `gh issue create --repo xdevs23/workflow-skills --title "<title>" --body-file <file>`, body file in
-  project cache defined by `workflow-skills:local-cache`
-- Tell user number of posted issue or comment
+- File the issue with
+  `gh issue create --repo xdevs23/workflow-skills --title "<title>" --body-file <file>`, storing
+  the body file in project cache per `workflow-skills:local-cache`
+- Tell the user the posted issue or comment number

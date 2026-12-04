@@ -1,173 +1,136 @@
 ---
 name: visual-decisions
-description: Draw page for user to look at: drafts, product decisions, plans and explanations
+description: Draw visual HTML pages for drafts, product decisions, plans and explanations
 ---
 
 ## When it applies
 
-- While user talks back and forth with you about what to build or decide, draw no draft, decision,
-  plan or design page. Draw it once you and user agree. Every bullet below that orders such page
-  waits for that agreement. Page that explains code path, problem or trade-off stays allowed
-- Draw page when `workflow-skills:implement` asks for draft of a change. Show on it overall shape,
-  direction, architecture and design of change
-- Draw page when change sets what someone sees or does, scope of product or which data is kept
-- Draw page for substantial plan or design, and for explanation of complex code path, problem or
-  trade-off. Open it for user instead of writing it into chat
-- Before drawing decision, trace each choice it takes as settled to user words, read as
-  `workflow-skills:implement` describes
-- Choice not found in user words: keep it where rules, instructions, facts about project or
-  engineering judgment give answer. Undo it otherwise, with what was built on it
-- Draw page with recommended option for every decision left after that. In "What this draft
-  builds", name entry of `TODO.md` waiting on decision
+- While discussing back and forth with the user about what to build or decide, wait to draw drafts,
+  decisions, plans or design pages until you reach agreement. Diagrams explaining code paths,
+  problems or trade-offs remain allowed
+- Draw a draft page whenever `workflow-skills:implement` calls for one, showing overall shape,
+  direction, architecture and design
+- Draw a page when a change sets visible behavior, product scope or stored data
+- Draw a page for substantial plans, designs or complex code-path/trade-off explanations and open
+  it instead of dumping text in chat
+- Before drawing a decision, trace every settled choice back to recorded user words per
+  `workflow-skills:implement`
+- Keep choices not in user words only when rules, instructions, project facts or engineering
+  judgment dictate them; undo everything else along with code built on it
+- Recommend one option for every remaining open decision and name the blocked `TODO.md` entry in
+  "What this draft builds"
 
 ## Content
 
-- Draw every state that has code from what that code does, at version shown by that state: its
-  commit, or working tree with changes not committed yet. Exception: an After not defined by code
-  yet
-- Pick one realistic sample for whole page: real-looking names, texts and values. At least one long
-  value where length matters
+- Draw every implemented state from actual code at that commit or working tree (only an unbuilt
+  After may be prospective)
+- Use one realistic sample across the whole page (real-looking names, text and values, including a
+  long value where length matters)
 
 ## The page
 
-- Write one standalone HTML file, all CSS inside it, without external resources
-- Write every HTML page meant for user in dark mode, except draft of app screen, which follows
-  `workflow-skills:design-drafts`
-- Keep file on filesystem on which you work, in project cache defined by
-  `workflow-skills:local-cache`.
-  Upload or publish elsewhere only when user explicitly allowed it
-- Open page with name of change as title. Below it, one line: what page is for, which states
-  pictures show
-- Below that line, put box titled "What this is about, in plain words": at most 4 bullets of at
-  most 14 words each, explaining change or decision to someone who never saw the code. Contents:
-  one concrete example, what goes wrong or is missing today, what After does, what After does not
-  change although reader could expect it to
-- Under that box, put two short lists side by side: "What this draft builds" and "What this draft
-  doesn't build". In first, name unit or sub-unit drawn, by number of its entry in `TODO.md`, and
-  what it builds. In second, name every part shown on page or expected by reader that comes later
-  or belongs to other unit, with number of its entry. Name each part in at most 3 words
-- Put legend under those lists, one marker per kind of mark used by page:
-  - "After: added", in green, for part added by the change;
-  - "After: changed", in cyan, for part, e.g. file or component, that existed before and is changed
-    by the change;
-  - earlier state, in red, for part left out by After;
-  - dashed box, for file not edited by the change;
-  - Updated, in purple, for part that changed after last reply from user;
-  - short bar with its value, for number needed by decision. Filled green where value fits, red
-    where over limit
-- Fit every page into viewport of 1920×960
-- Draft that needs cramming to fit, is too complicated to read, or draws changes of more than one
-  pull request: split unit into sub-units as `workflow-skills:todo-md` describes, one draft per
-  sub-unit. Never add pages to draft
-- Product decisions that need more room: split them into separate pages. Draw next page once user
-  replied to the one before
-- Split page into numbered sections, each with title of at most 8 words
-- Title each section showing After with outcome shown by its pictures, e.g. "Every open request
-  survives a restart"
-- Draw each section in form given by section on pictures for what it shows
-- Name sample in one line under title of first section using it
-- Put pictures of a section side by side, each with label above it for state shown by it: branch
-  with its unpushed commits, a release, or After. Earlier states first, After last
-- Show step that changes something as two pictures of same state, before and after step, joined by
-  arrow labeled with at most 4 words. Picture before step is not earlier state and not red
-- On draft of sub-unit, drop section that only repeats decision already approved on draft of same
-  feature
-- Put caption of at most 15 words under each picture
-- Mark part of picture that changes in color of its legend marker, so eye finds difference first
-- Never draw stamp, torn paper, scribble or cartoon icon, as mark or as picture. Show refused or
-  damaged state by color of legend and plain label
-- Write words on rest of page only as labels, titles, captions and marks. Never fill picture with
-  sentences, table of text or list of cases, except diff of code marked Updated
-- On drafts of sub-units of one feature, draw same thing with same picture and same sample values
-- Draw page in visual way, so user looking at it sees at first glance what end result is and
-  how change feels
+- Write one standalone dark-mode HTML file with inline CSS and zero external resources (app-screen
+  drafts follow `workflow-skills:design-drafts`)
+- Store the file in project cache per `workflow-skills:local-cache`. Upload or publish elsewhere
+  only on explicit user approval
+- Open with the change title and a one-line subtitle stating purpose and shown states
+- Below the subtitle, place a box titled "What this is about, in plain words": up to 4 bullets of
+  at most 14 words each for someone who never saw the code (one concrete example, current problem,
+  what After does and what After intentionally leaves unchanged)
+- Below that, place two side-by-side lists: "What this draft builds" (naming the `TODO.md` entry
+  and scope) and "What this draft doesn't build" (naming deferred or other-entry items in at most 3
+  words each with entry numbers)
+- Add a legend below using only markers present on the page:
+  - "After: added" (green) for added parts;
+  - "After: changed" (cyan) for modified existing parts;
+  - earlier state (red) for parts removed in After;
+  - dashed box for untouched files;
+  - Updated (purple) for parts changed since the last user reply;
+  - short numeric bar (green within limit, red over limit) for decision numbers
+- Fit every page inside a `1920×960` viewport
+- If a draft gets cramped, hard to read or spans multiple pull requests, split into sub-units per
+  `workflow-skills:todo-md` (one draft per sub-unit; never multi-page drafts)
+- Split crowded product decisions into separate sequential pages, drawing the next after the user
+  replies
+- Organize into numbered sections with titles of at most 8 words
+- Title After sections with the visible outcome ("Every open request survives a restart")
+- Use the picture formats below for each section, naming the sample in one line under the first
+  section that uses it
+- Place state pictures side by side labeled with the state (branch commits, release or After),
+  earlier states left and After right
+- Show state transitions as before/after pictures of the same state joined by an arrow (label ≤ 4
+  words); do not color the pre-step picture red
+- On sub-unit drafts, omit sections that merely repeat decisions already approved on the parent
+- Put a caption of at most 15 words under each picture
+- Highlight changed parts in the matching legend color so differences jump out first
+- Never draw stamps, torn paper, scribbles or cartoon icons; show refused or broken states with
+  legend colors and plain labels
+- Limit page text to labels, titles, captions and marks (never paragraphs, prose tables or case
+  lists inside pictures, except diffs marked Updated)
+- Reuse identical pictures and sample values across sibling sub-unit drafts
+- Make pages visual so the user grasps the outcome and feel at a glance
 
 ## Pictures
 
-- Draw visible change as imitation of real screen, with its structure, labels and look. Where
-  possible and cheap, make real screenshots or import real screen, so user sees how it looks
-- Draw picture at real size of what it shows, with what surrounds it. Scale it down only where page
-  would not fit viewport otherwise
-- Draw what goes wrong at place in picture where it happens, in color of state to which it belongs
-- Where decision depends on a number, show that number above each picture of decision as short bar
-  named in legend
-- Draw behavior that unfolds over time as timeline of sample: earlier state and After on same time
-  axis, count of events that matter written on each
-- Draw work repeated many times as one mark per run, earlier state and After side by side, so
-  count shows at first glance
-- Write beside each measured number what was measured, how often and under which conditions
-- Draw physical quantity as picture of thing to which it belongs, filled to its value
-- Draw samples passing series of steps or checks as table: one row per sample, one column per
-  step, outcome in each cell. Show real output of step where sample stops
-- Draw rules that differ by person, role or place as table: one row per rule, one column per
-  sample person or place, outcome in each cell
-- Draw technical details, e.g. migrations, data models, schemas, as pictures or graphs
-- Draw added or changed data as tree of fields, earlier state and After side by side. Mark each
-  field added by After. Write in plain words, in column beside each field, what field is used for
-- Draw value defined in one place and used in several as graph from place defining it to every
-  place using it
-- Draw change happening out of sight, e.g. where in code a decision is made, as boxes and arrows:
-  which part calls which, what passes between them, in each state. Label first and last box with
-  real name of setting, service, file or hardware switch. Write under each box what it does in
-  After, in at most 3 words
-- Never paste code, diff or test list into draft, except diff of code marked Updated. Approval of
-  draft would approve that code
-- Show code only as short snippet of few lines that shows idea, except diff of code marked Updated.
-  Put code under header with component and path. Go one layer up and abstract away internal
-  details of code, so functions, variables and other declarations read like what it does in real
-  world. Write in separate column beside each line what line does in plain words
-- Write code asked for by user on page of its own next to draft, files side by side under their
-  paths, dark mode. Open it like draft. Never answer such request in chat
+- Draw visible UI changes as faithful screen mockups (or real screenshots when cheap) at true size
+  with surroundings; scale down only if needed to fit the viewport
+- Show problems directly where they happen, colored by state
+- Place decision-critical numbers as legend-named bars above each decision picture
+- Show time-based behavior on a shared timeline comparing earlier state and After with event counts
+- Show repeated work as one mark per run side by side so counts compare at a glance
+- Note beside every measured number what was measured, how often and under what conditions
+- Show physical quantities as proportional fills on the object
+- Show multi-step checks as a matrix (rows = samples, columns = steps, cells = outcomes, showing
+  real output where a sample stops)
+- Show role- or location-dependent rules as a table (rows = rules, columns = sample actors/places,
+  cells = outcomes)
+- Draw technical structures (migrations, models, schemas) as diagrams or graphs
+- Show added/changed data as side-by-side field trees (earlier vs After), marking added fields and
+  explaining each field in plain words in an adjacent column
+- Show single-source shared values as a graph from definition to every consumer
+- Show internal decision flows as boxes and arrows showing calls and passed data per state, using
+  real setting/service/file/hardware names at endpoints and ≤ 3-word After labels under each box
+- Never paste raw code, diffs or test lists into drafts (except diffs marked Updated) because
+  approving the draft would implicitly approve that code
+- Show code only as brief high-level snippets under component/path headers with a plain-words
+  explanation column beside each line
+- When the user explicitly requests code, place files side by side on a separate dark-mode page
+  opened beside the draft instead of pasting in chat
 
 ## Choices
 
-- Make every choice left open by user words yourself, product choices too, and draw it as part of
-  After. User says what should be different
-- Draw one After for each section, using better approach
-- Do not ask questions in page, and do not add open points
-- Never ask user about draft of change, e.g. whether shape shown in it fits. Open it
+- Decide every point left open by user words yourself (including product choices) and draw it in
+  After so the user can adjust what they dislike
+- Draw one recommended After per section
+- Omit questions and open points from the page
+- Never ask in chat whether a draft fits; just open it
 
 ## Updating the page
 
-- When user says what should be different, edit page in place by hand. Page drawn again from
-  scratch hides the difference
-- Draw new page for draft whose shape user rejected, as `workflow-skills:designing-architecture`
-  describes
-- Save new page beside rejected page, with number of round added to its name
-- On new page, write into line under title which rejection page is for, in place of what
-  changed
-- Mark every part that changed as Updated, with purple outline and `UPDATED` badge. Remove Updated
-  marks of earlier rounds. Circle just thing changed by you instead of marking entire section that
-  already existed before
-- Show code changed in part marked Updated, Markdown of skills and agent templates included, as
-  unified diff from last round to this round: put each changed line right under line it replaces,
-  and highlight changed words
-- Show every other text changed in part marked Updated, e.g. plain-words box, plain-words column
-  beside code, label or caption, as plain text of this round
-- `diff-table` draws that diff as HTML: `python3 <plugin directory>/tools/diff-table.py <old file>
-  <new file> --title <name of part>`, Python 3.10 or later. Plugin directory: directory of
-  installed plugin under plugin cache, or this repository
-- Put caption under each diff, naming red as last round and green as this round
-- When removing Updated mark of earlier round, replace its diff with code of this round, shown as
-  section `Pictures` describes
-- Write into line under title what changed after last reply from user, in place of text of earlier
-  round
-- Update plain-words box and section titles whenever After changes
-- Open page for user again after each update. Never ask user to reload it: message can scroll away
+- When the user asks for changes, edit the HTML file in place (redrawing from scratch hides diffs)
+- If the user rejects the overall shape, draw a new page per `workflow-skills:designing-architecture`
+  saved beside the rejected one with a round number, noting the rejection in the subtitle
+- Highlight newly changed elements with a purple outline and `UPDATED` badge, clearing earlier
+  round badges and circling only the exact changed element
+- Show code changes inside Updated parts (including skill/agent Markdown) as unified word-level
+  diffs from the previous round using `python3 <plugin directory>/tools/diff-table.py <old> <new>
+  --title <name>` (Python 3.10+), captioned with red = last round and green = this round
+- Show non-code Updated text (plain-words boxes, captions, labels) as current plain text
+- When clearing an earlier Updated badge, replace the diff with current code shown per `Pictures`
+- Update the subtitle to state what changed since the last reply, and refresh plain-words boxes and
+  titles whenever After changes
+- Re-open the page for the user after every update instead of asking them to reload
 
 ## Showing the page
 
-- Open page for user, one draft at a time. Open next one once user approved the one before, since
-  it can change what follows. Where session is headless, or runs in harness that cannot open a file
-  for user, show page the way harness allows, e.g. inline artifact, inline HTML or embedded
-  screenshot
+- Open one draft at a time, waiting for approval before opening the next since decisions cascade.
+  In headless or unsupported harnesses, display via inline artifact, inline HTML or screenshot
 
 ## Answers
 
-- Take answer exactly as written. Answer approving an After picture with one change asks for that
-  picture with that change
+- Follow user replies literally: approving After with one edit means build that After with that edit
 
 ## Images from the chat
 
-- Copy image pasted by user into chat into local storage defined by `workflow-skills:local-cache`.
-  Show it on draft of unit, with path of image on page
+- Copy user-pasted chat images into local storage per `workflow-skills:local-cache` and display
+  them on the draft with the file path

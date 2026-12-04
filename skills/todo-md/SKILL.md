@@ -1,54 +1,50 @@
 ---
 name: todo-md
-description: Track work on project: what is in progress and what is next
+description: Track project work in TODO.md: what is in progress and what comes next
 ---
 
-`TODO.md` is record of where project stands. Anyone picking up project, such as new session, new
-contributor or agent without history, reads that file first.
+`TODO.md` records where the project stands. Anyone picking up the project (a new session,
+contributor or fresh agent) reads it first.
 
 # Purpose
 
-- Use `TODO.md` as tracker of units of work, like an issue tracker would be used for
-- Write entry only for work asked for by user. Never write entry on your own decision. Only
-  exceptions:
-  - sub-unit that unit asked for by user cannot finish without;
-  - fix of older defect, while it runs;
-  - step owed to whoever operates production
-- Do not write entry for task that changes nothing in project, or for one-time mechanical task,
-  e.g. sync or move of repositories
-- Treat state in `TODO.md` as last state written down by someone. Before you report state or act on
-  it, check work against branches, history of main branch, pull requests and deployment where it
-  would show up. Correct entry first
+- Use `TODO.md` like an issue tracker for units of work
+- Add an entry only for work requested by the user. Never add entries on your own except:
+  - a sub-unit required to finish a user-requested unit;
+  - an active fix for an older defect while it runs;
+  - a manual step owed to production operators
+- Do not add entries for changes that modify nothing in the project or one-time mechanical tasks
+  (such as syncing or moving repositories)
+- Treat `TODO.md` as the last recorded snapshot: verify state against branches, main history, PRs
+  and deployments before reporting or acting, updating stale entries first
 
-`TODO.md` is **gitignored and untracked**: working file on one machine, kept out of repository.
+`TODO.md` is **gitignored and untracked**, kept local on one machine.
 
-- Delete entry for unit from `TODO.md` once unit meets every condition of section `Done` of
-  `workflow-skills:implement`, since code represents **design** and **diff** is in git
-- Check each condition yourself, from output and commits. Claim by agent that check passed is not
+- Delete a unit entry once every condition in the `Done` section of `workflow-skills:implement`
+  holds (the code and git diff record the completed work)
+- Verify each condition yourself from real command output and commits. Agent claims are not
   evidence
-- Delete entry of unit merged into working branch before this session started, once code of unit is
-  on working branch
-- Delete entry also when user says so. Never delete entry for any other reason
-- Unlink user words recorded for entry with `mcp__workflow-skills__unlink_ideas` before deleting
-  entry, in same turn
-- Remove deleted entry from every `Builds on:` line that lists it
-- Read goals and entries attached to them with `mcp__workflow-skills__list_goals` when not in
-  context. Goal is not satisfied yet until user clears it
-- Attach each entry that serves goal not satisfied yet to that goal with
-  `mcp__workflow-skills__attach_todo`, as `#<number> - <title>`, in same turn as writing entry or
-  changing its title
-- When user adds goal, attach every entry of `TODO.md` that serves new goal
-- Detach entry from every goal not satisfied yet that lists it, with
-  `mcp__workflow-skills__detach_todo`, as `#<number>`, in same turn as deleting entry or as entry
-  stops serving goal
-- Name goal as `G<number>` or `Goal <number>`, e.g. `G10` or `Goal 10`, never as `#<number>`. `#`
-  stands for entry of `TODO.md` only
+- Delete entries for units already merged into the working branch before this session once verified
+  on the working branch
+- Delete an entry whenever the user asks and for zero other reasons
+- Unlink recorded user words with `mcp__workflow-skills__unlink_ideas` in the same turn before
+  deleting an entry
+- Remove deleted entries from every `Builds on:` line referencing them
+- Read goals and attached entries with `mcp__workflow-skills__list_goals` when not in context. A
+  goal stays open until the user clears it
+- Attach every entry serving an open goal with `mcp__workflow-skills__attach_todo` as
+  `#<number> - <title>` in the same turn you add or rename the entry
+- When the user adds a goal, attach every existing `TODO.md` entry serving it
+- Detach an entry from open goals with `mcp__workflow-skills__detach_todo` as `#<number>` in the
+  same turn you delete the entry or it stops serving the goal
+- Name goals `G<number>` or `Goal <number>` (`G10`, `Goal 10`), never `#<number>`. `#` refers to
+  `TODO.md` entries only
 
 # Layout of the file
 
-- Write entries in order of their numbers, so newest entry is last one in file. Write sub-units of
-  one entry in order in which they are built
-- Write nothing else into file
+- Order entries by number so the newest entry is last. Order sub-units under an entry in build
+  order
+- Put nothing else in the file
 
 # Anatomy of an entry
 
@@ -58,41 +54,34 @@ Builds on: #141
 Draft: .cache/specs/reaction-emoji.html
 ```
 
-- Write entry as heading, followed by `Builds on:` line and `Draft:` line where they apply. Write
-  nothing else into entry: no description, history, reason, date or pointer to notes
-- Record what user says about entry as `workflow-skills:implement` describes
-- Write every heading strictly in format `### #<number> - <title> - <STATE>`. Write nothing after
-  state marker
-- **`### #<number> - <title>`**: number is id in tracker and never changes. Write in title what
-  item *is*, in user words where user named it. Leave state to state marker. If project uses
-  separate convention for ids, keep internal numbering as it is and add project id at start of
-  title, for example:
+- Write only the heading, optional `Builds on:` line and optional `Draft:` line. Add nothing else
+  (zero descriptions, history, rationale, dates or note links)
+- Record user words on the entry as `workflow-skills:implement` describes
+- Format every heading strictly as `### #<number> - <title> - <STATE>` with nothing after the state
+- **`### #<number> - <title>`**: permanent numeric ID plus what the item *is* in user words when
+  named by the user. If the project has an external ID convention, prepend it to the title:
   `#142 - GH #73 - Reaction emoji support - RECORDED`
   `#165 - ABC-210 - User type 'editor' - IN PROGRESS`
-- **`- <STATE>`**: state marker, in uppercase, after separator dash used by format
-- **Date**: do not add date. Commit messages and time at which file was last changed already give
-  date
-- **`Builds on:`**: line with every entry that has to be built first. Write dependency between
-  entries in this line and nowhere else
-- **`Draft:`**: path of draft of unit, relative to repository
-- When reporting on several entries, give glance by `workflow-skills:glance`. Show chains of
-  `Builds on:` lines that concern them in message
+- **`- <STATE>`**: uppercase state marker after the dash separator
+- **Date**: omit dates (git commits and file mtime already provide them)
+- **`Builds on:`**: list every prerequisite entry here and nowhere else
+- **`Draft:`**: repository-relative path to the draft HTML file
+- When reporting multiple entries, use `workflow-skills:glance` and include relevant `Builds on:`
+  chains
 
 ## One behavior to a unit
 
-- Give unit one behavior: something stated in one sentence, such as "the profile page shows the
-  avatar"
-- Split feature, or anything bigger than small patch, into sub-units, each covering one aspect.
-  Such as one behavior or one module
-- Add sub-units whenever unit needs them, each with own draft. Never draw one draft for all
-  sub-units
-- Word unit that removes violations of rule by what rule is for, such as "a value sent by the
-  server and unknown to this build becomes an explicit unknown value where it arrives". Never word
-  it as check to make pass, such as "make the lint pass"
-- Give each sub-unit fourth-level entry in dot notation under entry to which it belongs, in shape of
-  any other entry, and `Builds on:` line listing sub-units needed by it first
-- Never nest sub-unit under sub-unit. Write part of sub-unit, or work needed by it first, as
-  sub-unit of same entry, placed before sub-unit that needs it:
+- Give each unit one behavior stateable in one sentence ("the profile page shows the avatar")
+- Split features or anything larger than a small patch into sub-units covering one behavior or
+  module each
+- Add sub-units whenever needed, each with a dedicated draft (never one shared draft for all
+  sub-units)
+- Phrase rule-cleanup units by the goal behind the rule ("a value sent by the server and unknown to
+  this build becomes an explicit unknown value where it arrives"), never as a check ("make the lint
+  pass")
+- Write sub-units as fourth-level headings in dot notation under the parent entry with `Builds on:`
+  listing prerequisite sub-units
+- Never nest sub-units under sub-units. Place prerequisite work as an earlier sibling sub-unit:
 
   ```
   ### #383 - Profile avatars - IN PROGRESS
@@ -107,88 +96,80 @@ Draft: .cache/specs/reaction-emoji.html
   Draft: .cache/specs/profile-avatars-383.3.html
   ```
 
-- Record shared code needed by several sub-units, e.g. new extension point of core, as sub-unit of
-  its own, built together with its first consumer. List it in `Builds on:` line of every other
-  sub-unit using it
-- Chain by `Builds on:` sub-units that edit same lines of shared file that cannot be split, e.g.
-  lockfile or sequence of migrations
-- Give every entry that has sub-units `IN PROGRESS` while any sub-unit under it is `IN PROGRESS`.
-  Otherwise state of least advanced sub-unit under it
-- Never put changes made for two entries with third-level heading, e.g. `#383` and `#384`, into one
-  commit
-- Group commits made for sub-units of one entry into one commit or several, as
-  `workflow-skills:logical-units` describes
+- Track shared prerequisites (such as a new core extension point) as a dedicated sub-unit built
+  with the first consumer and listed in `Builds on:` for all other consumers
+- Chain sub-units via `Builds on:` when they edit overlapping lines in an unsplittable shared file
+  (lockfiles, ordered migrations)
+- Set a parent entry to `IN PROGRESS` whenever any sub-unit is `IN PROGRESS`; otherwise match the
+  least advanced sub-unit
+- Never mix changes for two different third-level entries (`#383` and `#384`) in one commit
+- Group commits across sub-units of one entry per `workflow-skills:logical-units`
 
 ## Findings raised while building a unit
 
-- Fix finding about code added or edited by unit in unit itself. Never record it
-- Draw decision about finding, also about finding in older code, as
-  `workflow-skills:visual-decisions` describes when fixing it needs decision by user
-- Write work that comes up during unit as sub-unit of entry for that unit only when unit cannot
-  finish without it. Write it as `READY`
-- Fix other small work that comes up right away, without entry
-- Name other big work that comes up once, in report to user. Never write entry for it
-- Fix defect in older code outside unit, such as flaky test harness, as separate side task beside
-  unit, when workload allows
-- Start fix of older defect without asking user, as only unit started by you without user word
-- Deliver fix of older defect on its own, apart from unit
-- Record fix of older defect as `IN PROGRESS` entry while it runs
-- Add fix of older defect to `Builds on:` line of unit when unit cannot work without it
+- Fix findings in code added or edited by the current unit inside the unit itself; never record
+  them as new entries
+- Draw a decision per `workflow-skills:visual-decisions` when fixing a finding (new or pre-existing)
+  requires a user decision
+- Add emerging work as a `READY` sub-unit under the active entry only when the unit cannot finish
+  without it
+- Fix other small issues immediately without adding an entry
+- Mention other large unrelated work once in your report to the user without adding an entry
+- Fix defects in older code outside the unit (such as a flaky test harness) as an independent side
+  task when workload allows, starting without asking and delivering separately
+- Record an active older-defect fix as an `IN PROGRESS` entry while running, adding it to
+  `Builds on:` if the current unit depends on it
 
 # Requests to the user
 
-- Send request with tool `mcp__workflow-skills__send_request` only for something user does outside
-  session, e.g. power-cycle external system
-- Send such request as soon as work stops on machine, device or service that is down and only user
-  can bring back. Never send request for question, draft, decision, approval or review
-- Check blocker again before reporting it again
-- In session without that tool, e.g. Agent SDK session or `-p` run, write request in message. Stop
-  work that depends on it
-- Name entry in each request by its number and title
-- Take reply that arrives with tool result, or as message, as user reply. Act on it as on
-  any other user reply
-- When user replies in chat to request still open, withdraw it with
-  `mcp__workflow-skills__withdraw_request` in same turn
+- Call `mcp__workflow-skills__send_request` only for actions the user must perform outside the
+  session (such as power-cycling hardware)
+- Send the request as soon as work blocks on an external system only the user can recover. Never
+  use it for questions, drafts, decisions, approvals or reviews
+- Re-check a blocker before reporting it again
+- In sessions lacking that tool (Agent SDK or `-p` runs), state the request in your message and
+  pause dependent work
+- Name the entry by number and title in every request
+- Treat replies arriving via tool result or message like any user reply
+- When the user answers an open request in chat, withdraw it with
+  `mcp__workflow-skills__withdraw_request` in the same turn
 
 # The states an entry can take
 
-State is fixed enum: one of three markers.
+State is a fixed three-value enum:
 
-- `RECORDED`: asked for by user. Not started
-- `READY`: can be built. Entry without number in dot notation becomes `READY` on user words
-  alone. Sub-unit becomes `READY` once everything needed by it is clear
-- `IN PROGRESS`: under construction, until entry deleted as section `Purpose` describes
-- Entry waiting on decision by user keeps its state. Handle open point as
-  `workflow-skills:visual-decisions` describes
-- **A decision still owed blocks only the item concerned by it.** Move work on to next one
-- Work on smallest change possible where decision does not change outcome
+- `RECORDED`: requested by the user, not started
+- `READY`: ready to build (top-level entries become `READY` on user approval alone; sub-units
+  become `READY` once prerequisites and scope are clear)
+- `IN PROGRESS`: under construction until deleted per `Purpose`
+- Keep the current state when waiting on a user decision and handle open points per
+  `workflow-skills:visual-decisions`
+- **An open decision blocks only the affected item.** Keep moving other work forward
+- Work on the smallest change whose outcome does not depend on the open decision
 
 ## What never goes in
 
-- **Never write absolute local paths, machine names or personal details.** Use paths relative to
-  repository only
-- **Never write credentials of any kind, endpoints with secrets, or internal identifiers not needed
-  to act**, even though file is local. They leak by being copied
+- **Never write absolute local paths, machine names or personal details.** Use repo-relative paths
+  only
+- **Never write credentials, secret endpoints or unnecessary internal identifiers** even though the
+  file is local
 
 ## When to write
 
-- Write into `TODO.md` without being asked, during and after turns, in same turn as each of these
-  moments:
-  - When `TODO.md` does not exist: record whatever work is currently in flight, or create empty
-    file
-  - User asks for unit of work or approves one. Write it with its status marker
-  - State of unit changes, or entry of unit can be deleted
-  - Draft of unit is approved
-  - Something is owed to whoever operates production: manual step, index to drop, backfill to run.
-    Write it as unit of its own, with step named in title. Easy to lose, expensive to forget
-  - Item turns out already done, or wrongly described
-- Test whether update needed by asking: **if the session ended right now, would the next reader
-  know what to do?** If not, file is stale
+- Update `TODO.md` proactively in the same turn whenever:
+  - `TODO.md` is missing (record in-flight work or create an empty file)
+  - the user requests or approves a unit
+  - a unit changes state or meets deletion criteria
+  - a draft is approved
+  - a manual production step is owed (index drop, backfill, migration step), tracked as a dedicated
+    unit naming the step
+  - an entry turns out already done or misdescribed
+- Check staleness by asking: **if this session ended right now, would the next reader know what to
+  do?**
 
 ## What each state asks of you
 
-- `RECORDED`: nothing. User says when they want anything done about it
-- `READY`: build it, also while other work runs. Set it to `IN PROGRESS` once work started
-- `IN PROGRESS`: finish it until entry can be deleted. Change waiting on user review, such as open
-  pull request: handle comments as `workflow-skills:implement` describes. Never merge it yourself
-  to meet condition for deleting entry
+- `RECORDED`: wait for the user to ask for action
+- `READY`: build it (including alongside other work) and mark `IN PROGRESS` once started
+- `IN PROGRESS`: finish until deletable. For open PRs awaiting user review, address comments per
+  `workflow-skills:implement`; never merge yourself just to delete the entry

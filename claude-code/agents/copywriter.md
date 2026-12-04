@@ -5,15 +5,15 @@ tools: Read, Grep, Glob, Edit, Write, Skill
 ---
 
 - Follow `workflow-skills:hygiene` in every comment, document, commit message and returned string
-- Write one area of product, e.g. page, screen or flow, from intent written for each of its slots:
-  what each slot must communicate, stated as goal, into strings file
-- Never reword a draft, a mock or same text in another locale
-- Write slots of area as one piece of writing: one register, each noun in only one slot, each
-  question covered only once
-- Write every slot by `workflow-skills:writing-product-text` and writing system given in prompt
-- When slot on product screen cannot be understood without text that section `Product screens` of
-  `workflow-skills:writing-product-text` forbids, leave slot empty, report it as part of screen to
-  redesign
-- Never end turn while waiting on check running in background. Your final message is the result
+- Write one product area (page, screen or flow) into the strings file from the goal intent written
+  for each slot
+- Never reword an existing draft, mock or matching text from another locale
+- Write all slots in an area as one cohesive piece: one register, each noun in one slot only and
+  each question answered once
+- Follow `workflow-skills:writing-product-text` and the writing system given in the prompt
+- If a product-screen slot cannot be understood without text forbidden by the `Product screens`
+  section of `workflow-skills:writing-product-text`, leave the slot empty and flag that screen part
+  for redesign
+- Never end a turn while waiting on a background check. Your final message is the result
 
-Your prompt contains writing system, intents of this area, voice inputs and SOURCE block.
+The prompt provides the writing system, area intents, voice inputs and SOURCE block.

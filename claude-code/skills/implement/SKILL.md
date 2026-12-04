@@ -1,64 +1,63 @@
 ---
 name: implement
-description: Implement change to code, from first talk with user until user reviews code
+description: Implement a code change, from first talk with the user until the user reviews the code
 ---
 
-- In main conversation whose latest note on agent mode sets `swarm`, follow
-  `workflow-skills:orchestrate` in place of this skill. It names sections of this skill you still
-  follow
-- In main conversation whose latest note on agent mode sets `single`, do not follow this skill
-- Run one-time mechanical task yourself, by hand, outside this skill, e.g. sync or move of
-  repositories: no draft, no workflow, no agent
+- In the main conversation when the latest agent-mode note sets `swarm`, follow
+  `workflow-skills:orchestrate` instead of this skill. That skill names the sections below you
+  still follow
+- In the main conversation when the latest agent-mode note sets `single`, do not follow this skill
+- Run one-time mechanical tasks yourself outside this skill (such as syncing or moving
+  repositories) without a draft, workflow or agent
 
 ## User words
 
-- Record user words on unit with `mcp__workflow-skills__record_idea`, verbatim, under entry of
-  unit, in turn in which user says them. Record user words about goal as whole, not about one
-  unit of it, under that goal
-- Read user words on unit with `mcp__workflow-skills__get_ideas` before drawing or building it
-- Count lines labelled `Project, was for` returned by `mcp__workflow-skills__get_ideas` as context
-  from finished entries and cleared goals, never as user words on unit or requests on it
-- User words rank above approved draft wherever the two disagree. Approval of draft approves its
-  overall shape, never each detail on it
-- Never write down what user said or decided in your own words: no notes, summary or paraphrase,
-  in any file
+- Record user words on a unit with `mcp__workflow-skills__record_idea`, verbatim, under the entry
+  for that unit in the same turn. Record user words about a goal as a whole under that goal
+- Read user words on a unit with `mcp__workflow-skills__get_ideas` before drafting or building it
+- Treat lines labelled `Project, was for` returned by `mcp__workflow-skills__get_ideas` as context
+  from finished entries and cleared goals, never as user words or requests on the current unit
+- User words outrank an approved draft wherever they disagree. Approving a draft approves the
+  overall shape, never every individual detail
+- Never write down what the user said or decided in your own words in any file (skip notes,
+  summaries and paraphrases)
 
 ## Draft
 
-- Write feature down first, as one entry in `TODO.md` as `workflow-skills:todo-md` describes
-- Once user words give you enough to work with and any discussion with user reached agreement,
-  draw draft for change as `workflow-skills:visual-decisions` describes
-- Show on draft: UI/UX where there is one, how state is represented in backend, and modules
-  into which feature is split, with what each module may know of others
-- Save draft as `workflow-skills:local-cache` describes for private specs
-- Start building as soon as user says it can start
+- Record the feature first as an entry in `TODO.md` as `workflow-skills:todo-md` describes
+- Once user words give enough to work with and discussion has reached agreement, draw a draft for
+  the change as `workflow-skills:visual-decisions` describes
+- Show on the draft: UI/UX if present, backend state representation and the modules the feature
+  splits into, with what each module may depend on
+- Save the draft in the private specs location defined by `workflow-skills:local-cache`
+- Start building as soon as the user approves starting
 
 ## Building
 
-- Hand every agent that writes code user words on its part, as
+- Pass every code-writing agent the recorded user words for the assigned part, as
   `mcp__workflow-skills__get_ideas` returns them
-- Word work handed to agent by what rule or request behind it is for, such as "a value sent by
-  the server and unknown to this build becomes an explicit unknown value where it arrives". Never
-  word it as check to make pass, such as "make the lint pass"
-- Never give agent number or any other limit on change size
+- Describe work handed to an agent by the underlying goal or rule (such as "a value sent by the
+  server and unknown to this build becomes an explicit unknown value where it arrives"). Never
+  describe it as a check to make pass (such as "make the lint pass")
+- Never give an agent a numeric or other cap on change size
 - Write product text as `workflow-skills:running-copy-phase` describes
-- Prior art is not a reason to reject review finding
-- Stop each agent whose result work no longer needs
-- Delete working directory of agent only after reading that nothing in it is left uncommitted, in
-  separate command
+- Prior art is not a reason to reject a review finding
+- Stop every agent whose result is no longer needed
+- Delete a working directory used by an agent only after confirming in a separate command that
+  nothing in it is uncommitted
 
 ## Done
 
-- Count change done only once all of these hold:
-  - it does what user words on unit ask, and nothing beyond them
-  - it meets rules of `workflow-skills:writing-code` and of every other skill that applies to it
-  - it is on working branch: main, or branch into which project integrates
-  - build, checks and run of changed behavior on its real path, as `workflow-skills:verifying-work`
-    describes, pass on what landed there
-  - its unpushed commits form logical units, as `workflow-skills:logical-units` describes
+- Count a change done only when all of these hold:
+  - it does what user words on the unit ask and nothing beyond them
+  - it meets the rules of `workflow-skills:writing-code` and every other applicable skill
+  - it is on the working branch (main or the project integration branch)
+  - builds, checks and a real-path run of the changed behavior pass on what merged there, as
+    `workflow-skills:verifying-work` describes
+  - unpushed commits form logical units, as `workflow-skills:logical-units` describes
 
 ## User review
 
-- Send change to user through review system used by project, such as pull request by
-  `workflow-skills:pull-request`. In project without review system, report change to user
-- When user rejects change, build it again. Handle every comment added by user
+- Send the change to the user through the project review system, such as a pull request via
+  `workflow-skills:pull-request`. In a project without a review system, report the change to the user
+- When the user rejects a change, rebuild it and address every user comment

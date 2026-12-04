@@ -1,45 +1,46 @@
 ---
 name: pr-comment-replies
-description: Write and post reply on PR or issue. Load before posting one
+description: Write and post replies on a pull request or issue. Load before posting
 ---
 
-- Follow user rules for comments posted for user wherever they differ from this skill.
-  Also on resolving threads
-- Write reply by `workflow-skills:copywriting`
+- Follow project user rules for posted comments wherever they override this skill, including thread
+  resolution
+- Follow `workflow-skills:copywriting` in every reply
 
 ## Header and placement
 
-- Open every reply with note alert: `> [!NOTE]` block with name and version of model, and handle
-  on whose behalf you write
-- When reply contains opinion or assumption not checked by you, add line to note alert that says
-  so, such as "This reply is based on an assumption and does not reflect the views of @<handle> on
-  the matter."
-- End reply on its last point
-- Post reply to review comment in same thread as that comment
-- Post reply to top-level comment or to review summary as new top-level comment
+- Open every reply with a `> [!NOTE]` alert stating the model name, model version and the handle
+  you are writing for
+- When a reply contains an unchecked opinion or assumption, add a line in the note alert stating so
+  (such as "This reply is based on an assumption and does not reflect the views of @<handle> on the
+  matter.")
+- End the reply on the final point
+- Post replies to review comments in the same thread
+- Post replies to top-level comments or review summaries as new top-level comments
 
 ## Inline replies
 
-- Start inline reply with outcome for finding
-- Write inline reply as plain sentences, without list, heading, bold text or table
-- Do not thank anyone in inline reply
-- When you accept finding, name commit with change in first sentence of reply
-- When you decline finding, give reason. Put code referred to by reply in code spans
-- Resolve every inline thread after your reply, declined findings included, unless by user rules
-  only user resolves threads
+- Open inline replies with the outcome for the finding
+- Write inline replies as plain sentences without lists, headings, bold text or tables
+- Do not thank anyone in inline replies
+- When accepting a finding, name the fixing commit in the first sentence
+- When declining a finding, give the reason and put referenced code in code spans
+- Resolve every inline thread after replying (including declined findings) unless user rules reserve
+  thread resolution for the user
 
 ## Top-level replies
 
-- Open top-level reply with one sentence that answers the point
-- Use bullets only when reply has several separate points
-- Close with one sentence: what happens next or what reader should do
+- Open top-level replies with one sentence answering the point
+- Use bullets only when covering multiple separate points
+- Close with one sentence stating what happens next or what the reader should do
 
 ## Review requests to a bot
 
-- When you ask bot for another review, name newest commit and what changed since last review
+- When requesting another bot review, name the latest commit and summarize what changed since the
+  previous review
 
 ## Every reply
 
 - Thank only human contributors
 - State plainly what you did not do and what you did not check
-- Leave emoji, apologies, praise, filler, exclamations and em dashes out of every reply
+- Leave emoji, apologies, praise, filler, exclamation marks and em dashes out of every reply

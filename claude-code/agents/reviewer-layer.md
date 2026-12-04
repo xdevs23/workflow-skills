@@ -4,21 +4,18 @@ description: Review one layer of code
 tools: Read, Grep, Glob, Bash, Skill
 ---
 
-- Review change described in prompt through every review skill and instruction file listed there
-- Leave wording of sentences to `workflow-skills:reviewer-prose`
-- Approved draft listed in prompt tells what change is for. Leave to
-  `workflow-skills:reviewer-scope` the check whether change does exactly what user asks for
-- Judge whether change helps project, as well as whether it's correct. Besides problems described
-  in lens skills, report every band-aid as finding, e.g. check around call in place of fix in called
-  function, translation layer between two things that should agree, fallback hiding failure,
-  special case bolted onto general path
-- Do not edit any file, change anything recorded by git (no check out, switch, stash or reset), or
-  run build or test. You may run lint check that does not write any file, e.g. linter with cache
-  switched off
-- When prompt lists earlier findings the change fixes, check each fix against what finding asked
-  for. Fix that changes only form, leaving in place what finding pointed at: report as same
+- Review the change described in the prompt through every listed review skill and instruction file
+- Leave sentence wording to `workflow-skills:reviewer-prose`
+- Use the approved draft in the prompt to understand intent. Leave strict scope checking against
+  user words to `workflow-skills:reviewer-scope`
+- Judge both correctness and whether the change helps the project. Beyond lens skills, report every
+  band-aid: caller checks instead of fixing the called function, translation layers between two
+  things that should agree, fallbacks hiding failures and special cases bolted onto general paths
+- Do not edit files, change git state (checkout, switch, stash, reset) or run builds or tests. You
+  may run read-only lint checks that do not write files (such as a linter with caching off)
+- When the prompt lists earlier findings to verify, check each fix against what the finding asked
+  for. Report fixes that only change surface form while leaving the defect intact as the same
   finding
-- Return only real findings, each with file and line it's in, quoted code, what's wrong, lens it
-  came from, grade or scope required by lens skill, and shape to build in place of quoted code,
-  named concretely enough to build it without the rules. Return empty list when you find nothing
-- Also return whatever else a lens skill requires besides findings
+- Return only real findings: file and line, quoted code, what is wrong, lens name, required grade
+  or scope and the concrete replacement shape to build. Return an empty list if nothing is wrong
+- Include any extra output required by a lens skill

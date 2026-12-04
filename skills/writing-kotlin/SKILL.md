@@ -3,90 +3,89 @@ name: writing-kotlin
 description: Write or change Kotlin code
 ---
 
-- Use the idioms: scope functions, collection operators, coroutines, channels, flows, extension
+- Use Kotlin idioms: scope functions, collection operators, coroutines, channels, flows, extension
   functions, sealed classes with exhaustive `when`, delegated properties, reified type parameters,
-  infix and inline functions, DSLs with `@DslMarker` scopes
-- Keep data typed until rendered. Data becomes text only inside smallest rendering functions, the
-  ones drawing a single element
-- Make every constraint that can be a type a type
+  infix and inline functions and DSLs with `@DslMarker` scopes
+- Keep data typed until rendered. Convert data to text only inside the smallest rendering functions
+  that draw a single element
+- Turn every constraint that can be a type into a type
 - Keep runtime checks at system boundaries
-- Put general extension function in file under package path of the type extended by it, e.g.
+- Put general extension functions under the package path of the extended type, such as
   `extensions/androidx/compose/ui/graphics/Color.kt`
-- Make call site read like the domain with operators, infix functions, extension properties and DSL
-  builders
-- Let component declare what it consumes, what it produces and how it turns one into another
-- Let each component produce its part of composed result from input context alone. Only compositor
-  sees every part
-- Make adding one more entry of a kind, e.g. new variant or new handler, take same number of lines
-  whether third entry or fiftieth
-- Make domain quantities value types with operators and extensions that construct them (`120.dp`,
+- Make call sites read like the domain using operators, infix functions, extension properties and
+  DSL builders
+- Let each component declare what it consumes, what it produces and how it converts one into the
+  other
+- Let each component build one part of a composed result from input context alone. Only the
+  compositor sees every part
+- Ensure adding another entry of a kind (variant or handler) takes the same number of lines whether
+  it is the third entry or the fiftieth
+- Represent domain quantities as value types with operators and constructor extensions (`120.dp`,
   `width + padding * 2`)
-- Never pass raw number across API boundary
-- Model closed set of domain values as enum with its serialized form as property. Never use string
-  constants or `when` over raw strings for the set
-- Read text into closed set where text arrives, with one lookup by serialized form
-- Make records immutable data classes, built with named arguments, changed with `copy()`
-- Validate in `init` with `require`, so invalid instance cannot exist
-- Model finite set of states as sealed class, exposed as `StateFlow` when observed. Derive helper
-  properties from current state value
-- Type errors as `@Serializable` enums. Decode errors returned by API into structured records
-- Convert errors into error type shared across layers of application with extension function, never
-  with scattered catch blocks
-- Split capabilities into small interfaces. Let component implement only interfaces supported by it.
-  Let consumer request the capability
-- Let implementation declare what it's for, with annotation or property. Let registry match data to
-  it, never `when` dispatch
-- Pass capabilities to code as context parameters, so call lacking needed capability fails to
-  compile
-- Split operation into data, context and code. Data has same structure for every variant. Code
-  takes same path for every variant
-- Give domain entity readable methods as extension functions requiring capability in context
-- Introduce each capability once, at outermost call of operation needing it, e.g.
-  `invoice.country.context { }`. Nest further context block inside that block for each further
-  capability
-- Introduce context through extension function on data value that picks variant. Function looks up
-  implementation for that value in registry and puts value and implementation into context of block
-- Give data access three layers: interface of suspend functions, swappable implementation,
+- Never pass raw numbers across an API boundary
+- Model closed sets of domain values as enums with a property for the serialized form. Never use
+  string constants or `when` over raw strings
+- Parse incoming text into a closed set at arrival through one lookup by serialized form
+- Make records immutable data classes constructed with named arguments and updated with `copy()`
+- Validate invariants in `init` with `require` so invalid instances cannot exist
+- Model finite state sets as sealed classes, exposed as `StateFlow` when observed. Derive helper
+  properties from the current state value
+- Type errors as `@Serializable` enums. Decode API errors into structured records
+- Convert errors into the shared application error type with an extension function instead of
+  scattered catch blocks
+- Split capabilities into small interfaces so components implement only what they support and
+  consumers request the exact capability needed
+- Let implementations declare what they handle via annotations or properties, and match data via a
+  registry instead of `when` dispatch
+- Pass capabilities as context parameters so calls missing a required capability fail to compile
+- Split operations into data, context and code: uniform data structure and one code path across all
+  variants
+- Give domain entities readable methods as extension functions that require the needed capability
+  in context
+- Introduce each capability once at the outermost call needing it (such as
+  `invoice.country.context { }`), nesting further context blocks inside for additional capabilities
+- Introduce context via an extension function on the variant-selecting data value that looks up the
+  registry implementation and places both into block context
+- Give data access three layers: a suspend-function interface, a swappable implementation and
   serializable models
-- Never let business code use client library. Give every interface mock implementation
-- Decode every database or RPC result into typed data class
-- Make RPC parameters typed `@Serializable` classes, never `buildJsonObject`
-- Let builders take receiver lambdas (`T.() -> Unit`) under `@DslMarker`
-- Let accumulating builders use unary `+`
-- Write scoped state as one block: save old value, apply new value, run block, restore old value
-- Let companion object of type stand for identity value of type, so chain can start from it:
-  `Matrix4.translated(position)` = identity matrix translated by `position`
-- Give class whose job is one action an `operator fun invoke()`, so class is called like function
-- Give view class constructor taking initializer lambda with view itself as receiver, e.g.
-  `class Button(init: Button.() -> Unit)`
-- Give container view `operator fun invoke` taking block of its children. Keep layout configuration
-  apart from children
-- Draw custom view in `paint(canvas)` with canvas as receiver, through typed primitives in domain
+- Never let business code call a client library directly. Provide a mock implementation for every
+  interface
+- Decode every database or RPC result into a typed data class
+- Type RPC parameters as `@Serializable` classes, never `buildJsonObject`
+- Give builders receiver lambdas (`T.() -> Unit`) under `@DslMarker`
+- Use unary `+` for accumulating builders
+- Write scoped state as one block that saves the old value, applies the new value, runs the block
+  and restores the old value
+- Let the companion object represent the identity value of a type so chains start from it
+  (`Matrix4.translated(position)` equals the identity matrix translated by `position`)
+- Give single-action classes `operator fun invoke()` so callers invoke them like functions
+- Give view classes a constructor accepting an initializer lambda with the view as receiver
+  (`class Button(init: Button.() -> Unit)`)
+- Give container views `operator fun invoke` for child blocks, keeping layout config separate from
+  children
+- Draw custom views in `paint(canvas)` with the canvas as receiver using typed primitives in domain
   units
-- Resolve setting from own value first, then from named bundles of defaults in declared order,
-  through typed chain
-- Build generated output from typed combinator vocabulary (`.spaced`, `.prefixed("| ")`), never by
-  string interpolation in generator
-- Express invariants as property delegates: property writable only once, throwing on second write
-  and on read before first write, property initialized later, animated value, and value preserved
-  across frames with `remember` inside body of render loop
-- Write conversions between layers as extension functions with exhaustive `when`
-  (`TextAlign.toTreeTextAlign()`)
-- Mark implementation `internal`. Mark what inline functions need `@PublishedApi internal`
-- Use default arguments and secondary constructors in place of overload sets
-- Log through reified extension function behind inline debug check, so release builds leave out
-  debug logging. Function tags each line with class name of its receiver, i.e. class in which the
-  call is written
-- Pass data to another screen as one typed, serialized object
-- Run work needing open resource inside block that opens resource before work and closes it after,
-  e.g. `database.transaction { }`
-- Give one-row table generic single-entry DAO with default value and `get` and `save`
-- Skip one element inside lambda passed to inline function such as `forEach` with
-  `return@forEach`, or write `for` loop. Inside such lambda, bare `return` leaves enclosing
-  function. Since Kotlin 2.2, bare `break` or `continue` acts on enclosing loop
-- Never delegate to property of object replaceable by the class. Property delegated to property of
-  another object (`by obj::prop`) binds that object once, when property initialized
-- Override `hashCode` to match whenever type overrides `equals`. Let neither throw
+- Resolve settings from explicit values first, then named default bundles in declared order through
+  a typed chain
+- Build generated output from typed combinators (`.spaced`, `.prefixed("| ")`), never string
+  interpolation inside generators
+- Express invariants as property delegates: write-once properties (throwing on second write or read
+  before write), lazy initialization, animated values and values preserved across frames with
+  `remember` inside render loops
+- Write layer conversions as extension functions with exhaustive `when` (`TextAlign.toTreeTextAlign()`)
+- Mark implementations `internal` and items needed by inline functions `@PublishedApi internal`
+- Prefer default arguments and secondary constructors over overload sets
+- Log through a reified extension function behind an inline debug check so release builds strip
+  debug logs, tagging each line with the receiver class name at the call site
+- Pass data between screens as one typed, serialized object
+- Run work needing an open resource inside a block that opens and closes it (`database.transaction { }`)
+- Give single-row tables a generic single-entry DAO with a default value, `get` and `save`
+- Skip one element inside an inline lambda like `forEach` with `return@forEach`, or use a `for`
+  loop. Bare `return` exits the enclosing function; since Kotlin 2.2, bare `break` or `continue`
+  acts on the enclosing loop
+- Never delegate to a property on a replaceable object (`by obj::prop` binds the object once at
+  initialization)
+- Override `hashCode` to match whenever a type overrides `equals`, ensuring neither throws
 
 ## Rules in other skills
 

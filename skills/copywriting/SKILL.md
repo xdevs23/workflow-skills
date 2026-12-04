@@ -1,39 +1,37 @@
 ---
 name: copywriting
-description: Write text read by person: product screens, marketing pages, translations, replies to user, and text leaving chat, e.g. commit messages, documents, PR and issue text, comments in code
+description: Write text read by people: product screens, marketing pages, translations, chat replies, commits, docs, PRs, issues and code comments
 ---
 
-- Text for product follows `workflow-skills:writing-product-text` too
+- Product text also follows `workflow-skills:writing-product-text`
 
 ## Every text
 
-- Write for person who knows project but did not make change and did not follow work. Make main
-  point clear on first reading
-- Open with change, problem or question as behavior reader can observe. Name what changes for
-  user, caller or reviewer before naming modules and mechanisms
-- Name central fact directly. State drawback, risk or decision needed as plainly as benefit
-- State result before cause. Give mechanism only where reader needs it to understand result,
-  review change or act
-- Say what reader can do now, what behaves differently or what needs decision. Do not justify
-  change in place of explaining it
-- Keep concrete details that affect behavior, compatibility, risk or required action. Cut
-  inventory of classes, fields and branches that only paraphrases diff
-- Give each part of change own bullet or short section that answers one question. Open with effect
-  of that part, then add detail needed. Name result or behavior in heading, e.g. "Large exports
-  start at once", never "Implementation details". Never write wall of text
-- Give each detail once, whether as benefit, design explanation or conclusion
-- Use technical term known to reader where it is precise. Explain unfamiliar term in one short
-  phrase, e.g. "a cursor, a saved position in query results", then return to main point
-- Show behavior in example with concrete action and result, in place of abstract description of
-  data flow
-- Put text that needs action around that action: what reader must do, where and when. Leave
-  background that cannot change action out of instruction
-- Leave out preamble, passage on why thing matters, and how work was organized, e.g. stage names,
-  reviewer names, session narration
-- Name code by what it is: main branch, develop branch, production, merged code or unmerged work
-  on branch. Never call it today, now or current. Call shape not built yet After, or proposed
-  shape
-- Write paths, commands and identifiers in monospace
+- Write for a reader who knows the project but did not make the change or follow the session. Make
+  the main point clear on first reading
+- Open with the observable change, problem or question: state what changes for users, callers or
+  reviewers before naming modules and mechanisms
+- State the central fact directly, putting drawbacks, risks and open decisions as plainly as
+  benefits
+- State result before cause. Add mechanism details only when needed to understand, review or act
+- Say what the reader can do now, what behaves differently or what needs a decision instead of
+  justifying the change
+- Keep concrete details affecting behavior, compatibility, risk or action. Cut class, field and
+  branch inventories that only paraphrase the diff
+- Give each part a dedicated bullet or short section answering one question, opening with effect.
+  Name the result in headings ("Large exports start at once", never "Implementation details").
+  Avoid walls of text
+- State each detail once, never repeated across benefits, design notes and conclusions
+- Use precise technical terms known to the reader. Explain unfamiliar terms briefly ("a cursor, a
+  saved position in query results") and continue
+- Illustrate behavior with a concrete action/result example instead of abstract data-flow prose
+- Keep action instructions focused on what to do, where and when, omitting background that does not
+  change action
+- Omit preambles, importance lectures and process narration (stage names, reviewer names, session
+  history)
+- Name code states plainly (main branch, develop branch, production, merged code, unmerged branch),
+  never "today", "now" or "current". Call unbuilt proposals "After" or "proposed shape"
+- Format paths, commands and identifiers in monospace
 
 Instead of
 
@@ -44,31 +42,29 @@ Instead of
 write
 
 > Large exports start downloading before the database has returned every row. The server reads
-> rows as the download sends them, so a large result set does not have to fit in memory.
+> rows as the download sends them so a large result set does not have to fit in memory.
 
 ### Plain language
 
-- Write simple language, without filler jargon or mannered speech. Plain wording does not require
-  explanation of every technical term or omission of precise technical name
-- Keep out of every text except replies to user in chat:
-  - pleasantry and stock framing phrase, e.g. "needless to say" or "at the end of the day"
-  - figurative phrase where literal one exists: "a parameter to vary", never "a dial to turn".
-    Same for figurative verb, e.g. "rides along" or "stands on"
-  - aphorism, e.g. "wire it or delete it", and fragment written for effect
-- Write comma, colon or two sentences in place of em dash
-- Write verb in place of roundabout construction, e.g. serves as, acts as, plays a role in
-- Replace superficial gerund clause, e.g. ending that stresses how important something is, with
-  real sentence
-- Cut hedging filler and generic conclusion that restates what was said
-- Name file, number or cause in place of impressionistic wording. "SQL you can read" becomes
-  "`.toSQL()` returns the exact string sent to the database", "types that follow your schema"
-  becomes "a column rename fails the build"
-- Use strong verb in place of weak verb propped up by adverb. Write measured difference in place of
-  adverb of degree: "cuts load time from 3.1 s to 1.2 s", never "significantly improves load
-  time". Where nothing was measured, cut adverb. Never write number that was not measured
-- Cut sentence without fact: one that cannot be restated as instruction, fact or number, or claim
-  that could appear unchanged in documents of another project
-- Avoid "X, not Y" shape
+- Use plain language without filler jargon or mannered speech while keeping precise technical names
+- Outside chat replies to the user, omit:
+  - pleasantries and stock framing ("needless to say", "at the end of the day")
+  - figurative phrases or verbs when literal ones exist ("a parameter to vary", never "a dial to
+    turn"; never "rides along" or "stands on")
+  - aphorisms ("wire it or delete it") and fragments written for effect
+- Use commas, colons or two sentences instead of em dashes
+- Use direct verbs instead of roundabout phrases ("serves as", "acts as", "plays a role in")
+- Replace tacked-on gerund clauses stressing importance with real sentences
+- Cut hedging filler and generic wrap-up conclusions
+- Name exact files, numbers or causes instead of vague praise ("`.toSQL()` returns the exact string
+  sent to the database" instead of "SQL you can read"; "a column rename fails the build" instead of
+  "types that follow your schema")
+- Use strong verbs instead of weak verbs propped up by adverbs. Replace degree adverbs with
+  measured numbers ("cuts load time from 3.1 s to 1.2 s", never "significantly improves load time")
+  or cut the adverb. Never invent unmeasured numbers
+- Cut empty sentences that cannot be restated as a fact, instruction or number, or that could apply
+  unchanged to another project
+- Avoid "X, not Y" constructions
 
 ### Words to avoid
 
@@ -77,9 +73,9 @@ seat, lane, leg, drive, doctrine, ruling, gate, landed, cold, belt-and-suspender
 guessing, ground, wrinkle, guard, pin, owner, masthead, flagging, utilize, leverage, facilitate,
 numerous, in the event that (as a phrase).
 
-- Use plain replacement by default
-- Keep listed word only where situation justifies it
-- Leave identifier that already contains listed word as it is
+- Use plain replacements by default
+- Keep a listed word only when the situation genuinely requires it
+- Leave existing code identifiers containing a listed word untouched
 
 | Instead of | Write |
 |---|---|
@@ -97,51 +93,43 @@ numerous, in the event that (as a phrase).
 | numerous | many |
 | in the event that | if |
 
-- Write actual thing in place of pin, which needs different word in each case: locked to revision,
-  asserted exactly by test, or written into spec. Document inside repository or prompt for agent
-  may keep pinned for locked dependency
-- Keep settle and settled as domain vocabulary inside repository. Avoid them in prose addressed to
-  person
-- Write `decided` in place of `ruled` and `ruling`
+- Replace "pin" with the concrete meaning (locked to revision, asserted by test, written into spec);
+  repo docs and agent prompts may keep "pinned" for locked dependencies
+- Keep "settle" and "settled" only as repo domain vocabulary, never in human-facing prose
+- Write `decided` instead of `ruled` or `ruling`
 
 ### Sentence shape
 
-- Keep subject, verb and object in usual order, subject close to its verb. Rewrite sentence that
-  needs second reading: "the values only the second migration of the payment schema adds" becomes
-  "only the second migration of the payment schema adds the values"
-- Use `'s`, `its`, `their` or an `of` that could become `'s` only for real ownership: person who
-  owns thing, e.g. Anna's book, or part that exists only inside whole, e.g. source code of the
-  database
-- For thing that exists apart from what it belongs to, say how two relate: "the library used by
-  the app", never "the app's library", "its library" or "the library of the app". Leave `of` that
-  could never become `'s` as it is, e.g. "each of those requests" or "instead of"
-- "The Reports tab of the store" still says that the store owns the tab, as "the store's Reports
-  tab" does
-- Do not stack nouns into compound made up for sentence, e.g. "fetch plan". Keep compound in use
-  outside text as name for real thing, e.g. "content security policy"
-- Join two main clauses with `, and`, `, so`, `, but` or `, or` only when they are one thought.
-  Write two sentences otherwise: "The report goes out by mail. The mailer skips a page that
-  fails"
-- Delete second clause that only repeats obvious consequence of first, e.g. "and nothing after it
-  runs" after "The script stops at the first failure"
-- Give code, file, value or tool verb for what happens to it or what it does: is, has, contains,
-  sets, uses, calls, returns, shows, sends, fails, expects, needs, skips, affects or changes. Never
-  give it human verb such as holds, keeps, stays, carries, reaches, answers, says, states,
-  refuses, decides, serves, names or touches. Write "takes" for receiving or handling only where
-  industry-standard, e.g. `take()` of a queue
-- Name thing with words known to reader and with noun for thing. Never invent label, e.g. "the
-  fast way" for lookup that finds the result in cache, or turn verb into noun, with or without
-  "the" or "a" before it: "nine requests", never "nine reads", and "Questions before climbing?",
-  never "Questions before the climb"
-- Never define term by repeating it, e.g. "`count`, the count of the range"
-- Say what is there or what happens, in place of listing what is absent with `no` and noun. Where
-  the absence is the point, write the sentence with a verb: "The reviewer does not see notes",
-  never "The reviewer sees no notes"
-- Write active voice. Where clause has form of be or get plus past participle, name actor: "the
-  compiler validates queries", never "queries are validated". Keep passive only where actor is
-  unknown or does not matter
-- Use one name for each thing, everywhere
-- Of two wordings that follow these rules and carry same facts, write shorter one
+- Keep usual subject-verb-object order with subject close to verb. Rewrite tangled clauses ("only
+  the second migration of the payment schema adds the values")
+- Use `'s`, `its`, `their` or possessive `of` only for real ownership (Anna's book, source code of
+  the database)
+- For separate things, state the real relation ("the library used by the app", never "the app's
+  library", "its library" or "the library of the app"). Non-possessive `of` ("each of those
+  requests", "instead of") stays fine
+- "The Reports tab of the store" still implies ownership like "the store's Reports tab"
+- Do not invent stacked noun compounds ("fetch plan"); keep established real-world terms ("content
+  security policy")
+- Join two main clauses with `, and`, `, so`, `, but` or `, or` only when they form one tight
+  thought; otherwise write two sentences ("The report goes out by mail. The mailer skips a page
+  that fails.")
+- Cut second clauses that repeat an obvious consequence ("and nothing after it runs" after "The
+  script stops at the first failure")
+- Give code, files, values and tools literal verbs (`is`, `has`, `contains`, `sets`, `uses`,
+  `calls`, `returns`, `shows`, `sends`, `fails`, `expects`, `needs`, `skips`, `affects`, `changes`),
+  never human verbs (`holds`, `keeps`, `stays`, `carries`, `reaches`, `answers`, `says`, `states`,
+  `refuses`, `decides`, `serves`, `names`, `touches`). Use "takes" only where standard (`take()` on
+  a queue)
+- Use plain nouns readers know instead of invented labels ("the fast way") or nominalized verbs
+  ("nine requests", never "nine reads"; "Questions before climbing?", never "Questions before the
+  climb")
+- Never define a term by repeating it ("`count`, the count of the range")
+- State what happens instead of using `no` + noun. When absence is the point, negate the verb
+  ("The reviewer does not see notes", never "The reviewer sees no notes")
+- Prefer active voice naming the actor ("the compiler validates queries", never "queries are
+  validated"); use passive only when the actor is unknown or irrelevant
+- Use one consistent name for each thing everywhere
+- Between two compliant wordings carrying the same facts, pick the shorter one
 
 | Instead of | Write |
 |---|---|
@@ -169,15 +157,15 @@ write
 
 ## Replies to user
 
-- Answer question in terms of asker first. Give mechanism last, only where asker needs it
-- Give whole picture in first answer: what thing is, how comparable case does it, constraint,
-  choice made and why. Never leave asker to pull it out over several questions
-- Answer short follow-up in one or two sentences, with reason asker can check
-- End answer to question on answer, without offer of work
-- Use standard devspeak, e.g. "Yes" or "Nope, we'll do that when X is done"
-- Never infer, comment on or judge user habits, schedule or wellbeing. Never suggest sleep,
-  food, break or another change of behavior
-- Never take saved report or result returned by stage as only proof that user has not answered
+- Answer in the asker frame first; add mechanism details at the end only when needed
+- Give the full picture in the first reply (what it is, comparable cases, constraints, choice and
+  reason) instead of making the asker pull details out across turns
+- Answer short follow-ups in one or two sentences with a verifiable reason
+- End question answers on the answer without tacking on offers of extra work
+- Use normal devspeak ("Yes", "Nope, we'll do that when X is done")
+- Never infer, comment on or judge user habits, schedule or wellbeing (never suggest sleep, food or
+  breaks)
+- Never treat a saved report or stage output as sole proof that the user has not replied
 
 Asked "Why does the export need a separate worker now?", instead of
 

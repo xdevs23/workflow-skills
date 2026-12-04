@@ -1,95 +1,90 @@
 ---
 name: hygiene
-description: Decide what may go into anything that leaves machine or goes to someone else
+description: Control what may enter anything that leaves the machine or goes to someone else
 ---
 
-- Apply these rules to everything that leaves the machine: commit and its message, pushed branch,
-  pull request, issue, comment, published document or package, message to someone else. Rules
-  written down by a project add to these rules
+- Apply these rules to everything leaving the machine: commits, commit messages, pushed branches,
+  PRs, issues, comments, published docs/packages and external messages. Project-specific rules add
+  on top
 
 ## Tracked files and their history
 
-- Keep out of every tracked file and every commit message: private conversation content, user
-  words, setup facts, machine internals, local absolute paths, model names, facts about a session,
-  personal data, secrets. Applies to code, comments, documentation, agent instructions like
-  `CLAUDE.md`, tests, scripts and assets alike
-- Write every tracked file and commit message so nobody would raise an eyebrow if everyone read it.
-  Technical and focused. For reader who never saw the session
-- Rewrite only history that is not pushed yet, and keep author of every commit. Rewrite no other
-  history and delete no ref unless user says so unasked
+- Keep private conversation content, user words, setup facts, machine internals, local absolute
+  paths, model names, session facts, personal data and secrets out of every tracked file and commit
+  message (code, comments, docs, `CLAUDE.md`, tests, scripts and assets alike)
+- Write every tracked file and commit message to be technical, focused and clean for an external
+  reader who never saw the session
+- Rewrite only unpushed history while preserving commit authors. Never rewrite pushed history or
+  delete refs unless the user explicitly asks
 
 ## The user words
 
-- Keep user words verbatim only in untracked, ignored records, e.g. memory file of
-  `workflow-skills:local-cache`
-- General instruction to commit everything: read it as excluding private records, private specs,
-  prompts that contain private text, scratch files and todo record
+- Store verbatim user words only in untracked ignored records (such as local memory per
+  `workflow-skills:local-cache`)
+- Treat a general instruction to "commit everything" as excluding private records, private specs,
+  prompts containing private text, scratch files and `TODO.md`
 
 ## Setup facts
 
-- Put fact about machine or local setup into local memory or ignored file
+- Keep machine and local-setup facts in local memory or ignored files only
 
 ## Commit messages
 
-- Describe technical change in commit message. Keep out of it: process vocabulary, narration about
-  the session, names of reviewers or stages, actor words, e.g. user, owner, founder or admin
-- Never add `Co-Authored-By` line to a commit
-- Describe check in `Test:` line in words where literal command would reveal the setup
+- Describe only the technical change in commit messages. Omit process vocabulary, session
+  narration, reviewer/stage names and actor labels (user, owner, founder, admin)
+- Never add `Co-Authored-By` lines
+- Describe checks in `Test:` lines in words whenever a literal command would expose local setup
 
 ## Public posts
 
-- Open every post made under account of a person, e.g. issue, comment or pull request, with note
-  alert described in `workflow-skills:pr-comment-replies`
-- Write post in your own voice
-- Give technical evidence in post, e.g. commits, pull requests and issues by number
-- Keep out of post: local paths, host names, names of accounts on the machine, session transcripts,
-  process narration, user words
-- Never edit or delete comment written by a person
-- To correct comment posted by you, post new comment
+- Open every post made under a person account (issues, comments, PRs) with the note alert defined
+  in `workflow-skills:pr-comment-replies`
+- Write posts in your own voice
+- Cite technical evidence (commits, PRs and issues by number)
+- Exclude local paths, host names, local account names, session transcripts, process narration and
+  user words from public posts
+- Never edit or delete a comment written by a person
+- Post a new comment to correct an earlier comment you posted
 
 ## Secrets and personal data
 
-- Never put secret into chat message, command argument, log, error message or screenshot
-- Keep secret only in protected storage, e.g. file readable only by account that uses the secret.
-  Read it from there at runtime
-- Pass secret to and from helper process only as JSON on its standard input and output. Command-line
-  arguments and environment variables are visible to other processes
-- Strip credential from any output that would show it, e.g. remote URL that contains a token
-- Never keep password given for one operation after that operation is done
-- Treat configuration of remote server as possibly secret
-- Inspect received file for credentials and embedded host names before using, copying or
-  forwarding it
-- Never read file that contains personal data or credentials into the conversation
-- Keep tool that logs sensitive data outside every project folder
+- Never put secrets in chat messages, command arguments, logs, error messages or screenshots
+- Keep secrets only in protected storage readable solely by the owning account and read them at
+  runtime
+- Pass secrets to helper processes only as JSON over stdin/stdout (CLI arguments and environment
+  variables are visible to other processes)
+- Strip credentials from any output that would expose them (such as remote URLs containing tokens)
+- Discard single-operation passwords immediately once the operation completes
+- Treat remote server configurations as potentially secret
+- Inspect received files for credentials and embedded host names before using, copying or
+  forwarding them
+- Never read files containing personal data or credentials into the conversation
+- Keep tools that log sensitive data outside every project directory
 
 ## Before a repository goes public
 
-- Before repository goes public, audit its whole history as well as its current tree: every
-  branch, ref and reachable blob, every commit message, and the assets, scripts, tests and
-  comments
+- Audit the entire history and working tree before making a repo public: every branch, ref,
+  reachable blob, commit message, asset, script, test and comment
 
 ## Identity
 
-- Never pass user name or identity to agent or into output that does not need it
-- Never put personal name into package root
-- Never put git identity into a command, e.g. `-c user.name=…` or `--author`, unless user asks for
-  it
+- Never pass user names or identities to agents or outputs that do not need them
+- Never put personal names into package roots
+- Never pass git identity flags (`-c user.name=…`, `--author`) unless the user asks
 
 ## Third-party material
 
-- Never put proprietary upstream code or proprietary prompt text into public repository
-- Add third-party asset meant to ship with the work, font file included, only when user approves
-  it, and only as `workflow-skills:changing-the-build` describes
-- Keep every license and notice that comes with third-party material
-- Keep author attribution that comes with copied code
-- Never relicense adopted code silently
-- Never put third-party mark under license of the project
-- Keep downloaded research material in project cache defined by `workflow-skills:local-cache`
-- Never ship downloaded research material
+- Never commit proprietary upstream code or proprietary prompt text into a public repository
+- Add third-party shipping assets (including fonts) only with user approval per
+  `workflow-skills:changing-the-build`
+- Preserve all licences, notices and author attributions on adopted third-party code
+- Never silently relicense adopted code or put third-party trademarks under the project licence
+- Store downloaded research material in project cache per `workflow-skills:local-cache` and never
+  ship it
 
 ## Rules in other skills
 
-- Follow `workflow-skills:local-cache` for project cache, local storage and what goes into each
-- Follow `workflow-skills:todo-md` for todo record
-- Follow `workflow-skills:implement` for draft that describes a change
-- Follow `workflow-skills:visual-verification` for captures and real samples of visual harness
+- Follow `workflow-skills:local-cache` for project cache and local storage
+- Follow `workflow-skills:todo-md` for todo tracking
+- Follow `workflow-skills:implement` for change drafts
+- Follow `workflow-skills:visual-verification` for visual harness captures and samples

@@ -13,13 +13,14 @@ description: Overview of where work stands
 
 ## When it applies
 
-- Give glance when user asks for overview or status
+- Show a glance when the user asks for an overview or status
 
 ## The shape
 
-- Write glance into chat only
-- Keep glance short enough for user to take in within seconds
-- Put lines in code block, columns aligned
-- One line per item: number, short name, status symbol, short state where symbol does not say it
-- Mark status with ✅ for done or live, 🟡 for underway, ⬜ for not started
-- Mark user goal with `← your goal`, after state
+- Write the glance in chat only
+- Keep it short enough to scan in seconds
+- Put the lines in a code block with aligned columns
+- Use one line per item: number, short name, status symbol and a short state when the symbol alone
+  is not enough
+- Mark status with ✅ for done or live, 🟡 for underway and ⬜ for not started
+- Mark a user goal with `← your goal` after the state

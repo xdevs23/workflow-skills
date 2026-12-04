@@ -1,9 +1,9 @@
 ---
 name: writing-product-text
-description: Write text for product: product screen, marketing page or translation
+description: Write product text for screens, marketing pages or translations
 ---
 
-- Write each string from intent written for it
+- Write every string from the written intent for that slot
 - Never rewrite or translate invariant data: proper nouns, product names, numerals and identifiers
 
 ## Every surface
@@ -11,61 +11,56 @@ description: Write text for product: product screen, marketing page or translati
 - Prefer nouns, verbs and numbers over adjectives
 - Write in second person, present tense
 - Make every button label complete the sentence "I want to ___"
-- Cut every word whose removal keeps the fact of its sentence
+- Cut any word you can remove without losing the fact
 
 ## Product screens
 
-- Follow bullets in `workflow-skills:ux-design` that define text which explains a product, and rule
-  for wording a state
+- Follow the bullets in `workflow-skills:ux-design` on avoiding product-explaining text and wording
+  states
 
 ## Marketing pages
 
-- Give each page one action
-- Make headline name the **outcome for the reader**
-- Test headline by putting competitor in place of product: when headline still fits unchanged, it
-  is empty
-- Put proof for every claim on same screen as claim
-- Build text from words used by customers, quoted exactly
-- Name objections openly instead of hoping nobody raises them
+- Give each page one clear action
+- Make the headline state the **outcome for the reader**
+- Test the headline by swapping in a competitor name: if it still fits unchanged, rewrite it
+- Place proof for every claim on the same screen as the claim
+- Build copy from exact customer words
+- Address objections openly instead of hoping nobody raises them
 
 ## Sentences
 
-- Give every sentence of running text, outside labels, actions and states, subject and finite verb,
-  8–22 words. Alternate lengths across slot
-- Use periods, commas, colons, question marks
-- Put **at least one concrete detail** in each section of marketing page: number, name or
-  observable detail taken from SOURCE
-- Keep to length limit given by intent of slot, counted for whole slot
-- Break line where sentence *wraps*, never where it *ends*
-- Do mechanical pass over punctuation **last**, by hand. Convert habitual en dashes, semicolons and
-  the "not just X, it's Y" frame
+- Give every running-text sentence (outside labels, actions and states) a subject and finite verb,
+  8–22 words, alternating lengths across the slot
+- Use periods, commas, colons and question marks
+- Include **at least one concrete detail** (number, name or observable detail from SOURCE) in each
+  marketing-page section
+- Respect the slot length limit measured across the whole slot
+- Wrap lines where text naturally wraps, never forcing a break at sentence end
+- Run a final manual punctuation pass to remove habitual en dashes, semicolons and "not just X,
+  it is Y" phrasing
 
 ## Voice and source
 
-- Write as speaker in situation given by voice inputs of project
-- Match *spread of sentence lengths* of admired samples. Never imitate them phrase for phrase
-- Trace every claim to a line of SOURCE block. Leave out claim without source line, and say so.
-  Name line used for each claim
+- Write as the speaker in the situation given by the project voice inputs
+- Match the *sentence-length spread* of admired samples without imitating phrases
+- Trace every claim to a line in SOURCE. Drop any claim without a source line and say so. Cite the
+  source line for each claim
 
 ## Required variants
 
-- Write **structurally distinct variants** for important strings when asked: headline, hero,
-  primary call to action. Each variant comes with source line used for it
-- Standard set of five headline variants: outcome, question asked by reader, quote from a customer,
-  mechanism, number
-- Count variant as structurally distinct only when its construction differs. Same sentence in other
-  words does not count
+- Provide **structurally distinct variants** when asked for key strings (headline, hero, primary
+  call to action), each citing the supporting source line
+- Standard five headline angles: outcome, reader question, customer quote, mechanism and number
+- Count variants as distinct only when sentence structure differs, never simple rewordings
 
 ## Locales
 
-- Write each locale natively from intent. Never translate from pivot language, and never from one
-  locale into another. Approved string in source language only renders intent in *that language*.
-  Translating from pivot gives translated register to every other locale at once
-- Never leave meta-character reserved by string library unescaped, e.g. separator for plurals or
-  context, delimiter for interpolation
-- Store strings in regular case. Apply uppercase in CSS, since stored case is lost in every locale
+- Write every locale natively from intent. Never translate from a pivot language or another locale,
+  because translating from a pivot carries translated register into every locale
+- Escape every string-library meta-character (plural/context separators, interpolation delimiters)
+- Store strings in normal case and apply uppercase via CSS, because stored case breaks in locales
   with different casing rules
 
 ## Rules in other skills
 
-- Follow `workflow-skills:copywriting` for rules that apply to every text
+- Follow `workflow-skills:copywriting` for rules that apply to all text

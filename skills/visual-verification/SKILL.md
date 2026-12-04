@@ -1,106 +1,91 @@
 ---
 name: visual-verification
-description: Verify changes to rendered output of any user interface, and adopt visual harness in project without one
+description: Verify changes to rendered UI output and adopt a visual harness in projects without one
 ---
 
 ## When this skill applies
 
-- Apply to every change to rendered output of a user interface in project with visual harness,
-  whether interface renders in browser, native mobile or desktop toolkit, or terminal
-- Apply also to request to adopt harness in project without one
-- Count change as change to rendered output when any of its commits alters what interface draws:
-  markup, styles, layout, copy, fonts, icons, images, themes, or code that selects and shapes data
-  shown on screen
-- Count refactor that must not alter look as such change too
-- Use harness listed in project instructions, with commands, scenes and settings written in harness
-  contract of project
+- Apply to every change affecting rendered UI output in a project with a visual harness (browser,
+  native mobile/desktop toolkit or terminal)
+- Also apply when adopting a visual harness in a project without one
+- Count any commit altering rendered pixels as a UI change: markup, styles, layout, copy, fonts,
+  icons, images, themes or view-data selection/shaping
+- Count refactors expected to preserve visuals as rendered-output changes too
+- Run the harness named in project instructions using the commands, scenes and settings in the
+  project harness contract
 
 ## Adopting a harness
 
-- Build harness to wording of implementation guide, folder `implementation-guide/` beside this
-  file, starting at `implementation-guide/index.md`, for language, toolkit and build of project.
-  Plugin does not contain harness code
-- Rules of later parts constrain choices made in earlier ones. Fields of receipt determine what
-  launcher has to lock. Comparison rules determine what capture sequence has to control
-- Choose components that fit project. Verify their current versions when adding them. Guide names
-  concrete components and libraries only as examples
-- Finding about harness points to guide file and line on which it is based. Guide path:
-  `<plugin root>/skills/visual-verification/implementation-guide/<file>`. Plugin root: directory in
-  plugin cache containing installed plugin, the one with manifest listing loaded version
+- Build the harness following `implementation-guide/` beside this file (starting at
+  `implementation-guide/index.md`) adapted to the project language, toolkit and build. The plugin
+  does not contain harness code
+- Later guide parts constrain earlier choices: receipt fields govern what the launcher locks and
+  comparison rules govern capture control
+- Pick components that fit the project and verify current versions; guide libraries are examples
+- Cite exact guide files and lines in harness findings
+  (`<plugin root>/skills/visual-verification/implementation-guide/<file>`)
 
 ## A verified change
 
-- Change to rendered output counts as verified only by comparison of two captures of a scene that
-  exposes it, same scene, same data, same settings: one at commit where change starts, one of
-  commit that lands. Receipts record those two commits as source revisions
-- Comparison outcome takes one of three forms:
-  - zero changed pixels on every checkpoint, apart from accepted artifact, for change that must
-    not alter look;
-  - changes only in checkpoints covered by user words, every measured check passing;
-  - for change that alters compatibility input on purpose, e.g. translation, fixture, scene module
-    or dependency lock: the intended input change, said before change starts, with evidence sheet
-    built from same two captures
-- Report shows which pixels changed and which checks passed. Only images show whether change looks
-  as intended: judge look by PNGs, receipts and reports, also after passing run
-- Product findings stand apart from harness failures. Product finding: defect in product, shown by
-  scene. Harness failure: scene that could not run or could not check what it declares. Draw
-  product decision as `workflow-skills:visual-decisions` describes when required outcome is still
+- A rendered-output change is verified only by comparing two captures of the same scene, data and
+  settings: base commit vs candidate commit, recorded as source revisions in the receipts
+- Valid comparison outcomes:
+  - zero changed pixels on every checkpoint (excluding accepted artifacts) for no-visual-change
+    refactors;
+  - pixel changes confined to checkpoints covered by user words with all measured checks passing;
+  - intended compatibility-input changes (translations, fixtures, scene modules, dependency locks)
+    declared upfront with an evidence sheet built from both captures
+- Reports show which pixels changed and which checks passed. Always inspect PNGs, receipts and
+  reports directly to judge appearance, even on passing runs
+- Keep product findings (defects shown by scenes) separate from harness failures (scenes unable to
+  run or assert). Draw product decisions per `workflow-skills:visual-decisions` when outcomes are
   open
-- Accept difference as artifact only after inspecting it and capturing both states again, and only
-  when it does not appear again or clearly comes from how browser renders page
-- Keep every capture and comparison output. Never report accepted artifact as finding
-- List every accepted artifact in report as accepted, with checkpoint, both captures and reason for
-  accepting it
-- Never approve baseline automatically. Comparison exits nonzero for every difference, intended one
-  included
-- Never loosen comparison for input changed on purpose either
+- Accept a pixel difference as an artifact only after inspecting it and recapturing both states,
+  and only if it does not recur or stems clearly from browser rendering nondeterminism
+- Keep every capture and comparison output. Never report accepted artifacts as findings; list them
+  in the report with checkpoint, both captures and reason
+- Never auto-approve baselines. Comparisons exit nonzero on every pixel difference, including
+  intended ones
+- Never loosen comparisons for intentional input changes
 
 ## A good scene
 
-- Covers real surface: screen or view, every component drawn by it, every consumer of data on it,
-  including shell around it, e.g. navigation, status lines, requests reading data in background
-- Has question, complete fixture received by every consumer, interactions, measured checks and
-  named checkpoints, each assumption checked against code
-- Passes for right reasons. Scene passing because fixture was left empty or target matched wrong
-  element proves nothing
-- Asserts rendered values and counts as well as delivered requests. Helper that fills missing field
-  with default lets changed wire format render plausible screen
-- Has entry in scene documentation of project, with question, fixture, checkpoints and checks
-- Exploratory scene stays in harness directory inside project cache, location defined by
-  `workflow-skills:local-cache`, until promoted to tracked scene
-- Scene that caught regression stays permanently
+- Covers a real surface (screen/view, all rendered components, data consumers, surrounding shell,
+  navigation, status lines and background requests)
+- Defines a clear question, complete fixture, interactions, measured checks and named checkpoints
+  verified against code
+- Passes for the right reasons (empty fixtures or wrong selectors prove nothing)
+- Asserts rendered values, counts and delivered requests so default-filling helpers cannot mask
+  wire-format regressions
+- Is documented in project scene docs with question, fixture, checkpoints and checks
+- Keeps exploratory scenes in the project-cache harness folder per `workflow-skills:local-cache`
+  until promoted to tracked scenes
+- Retains every regression-catching scene permanently
 
 ## Evidence sheets for pull requests
 
-- Attach evidence sheet for every changed surface when pull request rules of project require visual
-  evidence. Build sheet from two captures: one on base commit, one on candidate commit
-- Have both captures and sheet ready before pull request is created. Some pull request hosts upload
-  attachments only when pull request is created
-- Treat pull request that affects rendered output but does not attach a sheet as complete only when
-  none of its commits changes rendered output and its description explains this
-- Show surface missing on base commit either by capture of what base commit shows at same place, or
-  by checkpoints of candidate capture as new ones without before image
-- Never use evidence sheet to pass or fail pair of captures. Sheet: view for reader. Comparison:
-  verdict
+- Attach an evidence sheet per changed surface built from base and candidate captures when project
+  PR rules require visual evidence
+- Generate both captures and sheets before creating the PR (some hosts upload attachments only at
+  PR creation)
+- A PR touching UI code may omit a sheet only if zero commits alter rendered output and the
+  description explains why
+- Show new surfaces missing on base either beside what base rendered at that spot or as new
+  checkpoints without a before image
+- Never use an evidence sheet to pass or fail captures; sheets are for human review and comparisons
+  produce verdicts
 
 ## Known pitfalls
 
-- Keep scratch directory used by rendering engine in system temporary directory. Browser engine
-  binds local socket under scratch directory used by it. Socket path is at most 107 bytes long.
-  Scratch directory inside deep checkout or worktree can exceed limit checked by launcher. Launcher
-  then exits with error before engine starts
-- Give each run private scratch directory there, never directory of another run. Launcher removes
-  it when run ends. Directory contains only temporary files. Captures, receipts and reports go to
-  harness directory
-- Every capture is slow on slow shared file system. On network or user-space mounted checkout,
-  every page or screen load can take tens of seconds
-- Give every capture separate capture name. Second run under existing name fails
-- Never filter harness output through other commands. Piping it through `head`, `tail` or `grep`
-  hides failure message, which contains name of scene, checkpoint, predicate or response key and
-  corrective action
-- Control interface states depending on a clock, e.g. blinking indicator, relative time or rotating
-  placeholder, through paused clock of harness. Running clock once put few hundred changed pixels
-  into otherwise identical pair of captures
-- Make every file watcher in project, e.g. development server or test renderer, exclude project
-  cache. Otherwise watcher slows down or restarts on every export. Source exports and caches
-  written by harness accumulate in project cache until removed by hand
+- Place rendering-engine scratch directories in the system temp directory. Browser sockets cap path
+  length at 107 bytes, which deep checkouts or worktrees easily exceed
+- Give each run a dedicated private scratch directory cleaned up on exit (temporary files only;
+  captures, receipts and reports belong in the harness directory)
+- Expect slow captures (tens of seconds per load) on slow shared or user-space filesystems
+- Use a unique name per capture; reusing an existing capture name fails
+- Never pipe harness output through `head`, `tail` or `grep`, which hides failure diagnostics
+  (scene, checkpoint, predicate, response key and remediation)
+- Control clock-dependent UI (blinking cursors, relative timestamps, rotating placeholders) through
+  the paused harness clock to avoid spurious pixel diffs
+- Exclude project cache from all file watchers (dev servers, test renderers) so harness exports do
+  not trigger watcher churn. Clean accumulated exports manually

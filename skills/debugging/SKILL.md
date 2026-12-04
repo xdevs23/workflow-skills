@@ -1,28 +1,27 @@
 ---
 name: debugging
-description: Find and fix cause of bug, failing build, check or test, or limit hit during work
+description: Find and fix the cause of a bug, failing build, check, test or runtime limit
 ---
 
-- Fix defect in shared component inside that component. Never by giving each consumer a copy
-- At roadblock, stop. Draw decision as `workflow-skills:visual-decisions` describes, with condition
-  that ends workaround, before adding any workaround or compatibility shim
-- Remove workaround once its condition met
-- When something fails or hits limit, first ask whether design is right one, also for code that
-  existed before your change
-- Count far above what job needs, e.g. files opened, modules loaded, queries sent, rows read =
-  defect of code, not of machine, disk or setup
-- Where code runs into machine or setup, make code fit them, as section Limits of
-  `workflow-skills:designing-architecture` describes
-- Work out how failing part would be built cleanly: which phase or component does the work, what it
-  has in memory, what it writes for later
-- Where clean design differs from code, rewrite the part or change how it works, in place of fix
-  around failure
-- Draw rewrite of code outside your change as `workflow-skills:visual-decisions` describes before
-  starting it
-- When one of your own changes caused failure, change or remove that change in place of building
+- Fix defects in a shared component inside that component, never by copying it per consumer
+- Stop at a roadblock. Draw a decision per `workflow-skills:visual-decisions`, including the
+  condition that removes the workaround, before adding any workaround or compatibility shim
+- Remove a workaround once that condition is met
+- When something fails or hits a limit, first question whether the design is right, including
+  pre-existing code
+- Counts far above what the job requires (opened files, loaded modules, sent queries, read rows)
+  are a code defect, not a machine, disk or setup problem
+- When code runs into machine or setup limits, make the code fit them per the `Limits` section of
+  `workflow-skills:designing-architecture`
+- Work out how the failing part should be designed cleanly: which phase or component does the work,
+  what stays in memory and what is written for later
+- When the clean design differs from existing code, rewrite or restructure the part instead of
+  patching around the failure
+- Draw a rewrite of code outside your change per `workflow-skills:visual-decisions` before starting
+- When one of your own changes caused a failure, revise or revert that change instead of building
   around it
-- Never offer as option leaving unfixed a known defect in code added or edited by your change. Race
-  left possible by change counts as such defect. So does way around a rule
-- Fix root cause of bug. Design that makes bug possible is root cause too
-- Test that still fails does not prove dead end
-- Symptom is never evidence of its cause
+- Never offer leaving a known defect in added or edited code as an option. Races introduced by the
+  change and rule workarounds count as defects
+- Fix the root cause of a bug. A design that makes the bug possible is a root cause too
+- A test that still fails does not prove a dead end
+- A symptom is never proof of a cause

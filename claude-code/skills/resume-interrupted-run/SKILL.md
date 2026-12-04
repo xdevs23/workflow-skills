@@ -1,145 +1,125 @@
 ---
 name: resume-interrupted-run
-description: Resume workflow run interrupted after agents did substantial work but before they returned results, and prepare running workflow for machine shutdown. Not for agents that completed with bad results
+description: Resume a workflow run interrupted mid-flight after agents did substantial work, or prepare a running workflow for shutdown. Not for agents that finished with bad results
 ---
 
 ## What a resume runs again
 
-- Expect key of a call in journal to come from: prompt of that call; options `schema`, `model`,
-  `effort`, `isolation`, `agentType`, `disallowedTools` and `bashCommandClamp` set on that call;
-  key of call made by script just before it. Any edit of prompt or one of those options, even a
-  word or a space, resume note or switched model alike, gives that call new key. Edit of any other
-  option, e.g. `label`, `phase` or `stallMs`, does not change key. New key for one call gives every
-  later call made by script a new key as well
-- Expect resume to replay journaled results, in order in which script makes its calls, up to first
-  call that does not have a journaled result and was not interrupted: call whose key is not in
-  journal, e.g. an edited one; call that failed or did not return a result, e.g. attempt that died
-  on API error before its stage retried it; call not yet started when run stopped. Journal shows
-  interrupted call as started, without recorded failure. Attempt whose returned object then failed
-  a check in script has journaled result, so it replays and does not end replay. From first call
-  that ends replay on, every call runs live, also a call whose key and result are in journal.
-  Example: reviewers listed after an edited reviewer run again
-- Expect interrupted call whose prompt and options are left unchanged to run live without ending
-  replay, so finished calls made after it replay until one of calls above ends replay
-- Expect call made by script only once an earlier result arrives, e.g. a retry, to take its place
-  in order from when that result arrived. Resume can return replayed results in another order than
-  order in which they arrived during live run. Such a call can then get a key not in journal and end
-  replay, even when nothing was edited
-- Expect later resume of same run to replay calls run live by earlier resume only when it makes
-  them in same order with same keys, while none of calls before them ends replay. Order depends on
-  when results arrive, so it can differ from one resume to next
-- Expect call that runs live again to receive other input than in its earlier attempt whenever a
-  call before it returned something new, e.g. later stage reading reports written again by
-  reviewers
+- The journal key of each call depends on: the prompt; options `schema`, `model`, `effort`,
+  `isolation`, `agentType`, `disallowedTools` and `bashCommandClamp`; and the key of the preceding
+  call in the script. Editing a prompt or any listed option (even one word, a space, a resume note
+  or a switched model) gives that call and every later call a new key. Editing other options
+  (`label`, `phase`, `stallMs`) does not change keys
+- Resume replays journaled results in script call order until the first call that lacks a journaled
+  result and was not interrupted: a call with a new key (such as an edited one), a call that failed
+  or returned without a result (such as an API error before retry), or a call not yet started at
+  stop. An interrupted call appears in the journal as started without a recorded failure. A call
+  whose returned object failed a script check still has a journaled result and replays. Starting at
+  the first call that ends replay, every later call runs live even if cached in the journal (for
+  example, reviewers listed after an edited reviewer run again)
+- An interrupted call whose prompt and key options stay unchanged runs live without ending replay.
+  Completed calls after it still replay until one of the conditions above ends replay
+- A call made only after an earlier result arrives (such as a retry) takes the position of when
+  that result arrived. Replay can deliver results in a different order than the live run, which can
+  give such a call a new key and end replay even without edits
+- A later resume of the same run replays calls run live by an earlier resume only when they occur
+  in the same order with identical keys and nothing earlier ends replay. Arrival order can vary
+  between resumes
+- Any call running live receives fresh inputs whenever an earlier call produced new output (such as
+  a later stage reading regenerated reviewer reports)
 
 ## A shutdown while a workflow runs
 
-- Before user shuts down or reboots while workflow runs: script file, `journal.jsonl` and `*.jsonl`
-  transcripts of agents are on persistent disk, every line of journal parses, and no build or test
-  process is writing, so shutdown cannot leave a file half written
-- Write resume note to `RESUME-<workflow>.md` in local storage defined by
-  `workflow-skills:local-cache`: run ID, what is done and replays from journal, what has not
-  started, exact call that resumes run, environment to bring up first (e.g. database stack),
-  uncommitted or untracked work left on disk
-- Tell user it is safe to power off. Name the two steps for return
-- On return, first bring up environment needed by agents, with safety checks of project
-- Then resume with `Workflow({ scriptPath, resumeFromRunId })` from script file on disk. Never send
-  script again. Resume needs only script file and journal, so any session can run it
+- Before the user shuts down or reboots during a workflow run: confirm the script file,
+  `journal.jsonl` and agent `*.jsonl` transcripts are on persistent disk, every journal line parses
+  and build or test processes are not writing so shutdown cannot leave partial files
+- Write `RESUME-<workflow>.md` in local storage per `workflow-skills:local-cache` listing: run ID,
+  what is done and replays from the journal, what has not started, the exact resume call, the
+  environment to bring up first (such as a database stack) and any uncommitted or untracked work on
+  disk
+- Tell the user it is safe to power off and list the two return steps
+- On return, bring up the required environment with project safety checks first
+- Resume with `Workflow({ scriptPath, resumeFromRunId })` using the script file on disk. Never send
+  a new inline script. Resume needs only the script file and journal, so any session can run it
 
 ## When to use it
 
-- Use this skill when run was stopped, killed or crashed while one or more agents were **still
-  working**, and you do not want to pay twice for real work done by those agents
-- Use it also to prepare running workflow before machine shuts down, as section on a shutdown while
-  a workflow runs describes
-- Use it only while persisted script file and directory with transcripts of run still exist on
-  disk
+- Use this skill when a run stopped, died or crashed while agents were **still working** and you do
+  not want to pay twice for substantial work already done
+- Use it to prepare a running workflow before machine shutdown, as described above
+- Use it only while the persisted script file and transcript directory still exist on disk
 
 ## When not to use it
 
-- Resume plainly when run died **before any agent produced substantial work**: nothing to carry
-  forward
-- Resume plainly when **every agent completed** and run failed after them, e.g. on error in
-  workflow script or throw between phases. Journal contains results returned by those agents, and
-  plain resume replays them as far as section on what a resume runs again describes. This
-  procedure gains nothing there
-- Do not use this skill when an agent **completed with a bad result**, the opposite problem. Last
-  section of this file describes that case
-- Never use this skill to run again a run that **ended without being stopped**, whatever its exit
+- Resume plainly if the run stopped **before any agent produced substantial work**
+- Resume plainly if **every agent finished** and the run failed afterward (such as a script error
+  or throw between phases). The journal already contains those results and plain resume replays them
+- Do not use this skill when an agent **completed with a bad result** (see the final section)
+- Never use this skill to rerun a workflow that **ended normally**, regardless of exit status
 
 ## The procedure
 
 ### Find the transcripts of the run
 
-- Find directory with transcripts of run at path returned at launch, under
-  `subagents/workflows/<runId>/` in directory of session. It contains `journal.jsonl`, with cached
-  results one line per completed agent, and, per spawned agent, an `agent-<id>.jsonl` transcript
-  and matching `agent-<id>.meta.json`. Meta file contains agent type, model and depth at which
-  agent was spawned
-- Read journal first, since it shows which agents completed. Treat agent as interrupted when it has
-  transcript but not a result line in journal
-- Treat EMPTY result line as different case. That agent COMPLETED, and edit of prompt written for
-  it cannot make it replay as anything else. Last section of this file describes that case
+- Open the transcript directory returned at launch under `subagents/workflows/<runId>/` in the
+  session directory. It contains `journal.jsonl` (cached results, one line per completed agent) and
+  per-agent `agent-<id>.jsonl` transcripts with `agent-<id>.meta.json` (agent type, model, depth)
+- Read the journal first to see which agents finished. Treat an agent with a transcript but without
+  a journal result line as interrupted
+- Treat an EMPTY journal result line differently: that agent COMPLETED, and editing the prompt
+  cannot replay it as anything else (see the final section)
 
 ### Match each transcript to an agent
 
-- Do not guess from filenames. Match in two steps, because meta file contains neither label of
-  agent, hash of prompt nor number of attempt
-- **First narrow a transcript down to an agent TYPE with the meta file beside it.** Where every
-  agent in phase has *distinct* agent type, meta file alone is enough to match it
-- **Tell agents of the same type apart by the start of each transcript.** Two agents with same
-  agent type *and* same model in same attempt have identical meta files. Open each transcript, read
-  the **prompt at the start of the transcript**. Brief given to agent is there verbatim, and only
-  that brief differs between agents
-- **Use size and mtime only to pick the transcripts of several ATTEMPTS out of directory and sort
-  them roughly, never to tell siblings apart, never as proof and never as threshold.** Run stopped
-  and resumed **uses the same run id and the same directory of transcripts again**. Files of new
-  agents get added beside old ones. So one agent can have several transcripts. Transcripts include
-  output echoed by harness, and any figure in bytes goes stale the moment that output grows or
-  shrinks. Decide which attempt contains the work by content test of rule 2
+- Do not guess from filenames. Match in two steps because meta files do not contain labels, prompt
+  hashes or attempt numbers
+- **Narrow by agent TYPE via the meta file first.** When every agent in a phase has a distinct
+  type, the meta file alone identifies it
+- **Separate agents of the same type by the opening prompt of each transcript.** Sibling agents
+  with the same type and model in one attempt have identical meta files; only the brief at the
+  start of the transcript differs
+- **Use size and mtime only to group and roughly sort attempts, never to distinguish siblings, as
+  proof or as a threshold.** A resumed run **reuses the same run ID and transcript directory**,
+  adding new files beside old ones so one agent can have multiple transcripts. Transcripts include
+  harness output whose byte size changes. Decide which attempt contains real work using rule 2
 
-### Append a resume note to the prompts of the INTERRUPTED agents only
+### Append a resume note to INTERRUPTED agents only
 
-- Before editing anything, list finished calls made by script after first interrupted call to
-  edit. Each of them runs live again, so a note saves work of interrupted agent at price of running
-  those finished calls again
-- Add notes only when interrupted work saved by them outweighs finished work run again because of
-  them.
+- Before editing, list every completed call that appears after the first interrupted call you plan
+  to edit. Each of those completed calls will rerun live
+- Add resume notes only when saved interrupted work outweighs the completed calls that will rerun.
   Otherwise resume plainly
-- Edit **the persisted script file**, whose path is also returned at launch
-- Tell interrupted agent all eight of these things in note:
-  - earlier attempt **by this exact agent** was interrupted **through no fault of the agent**,
-    because agent must know transcript contains sound work by this agent and can be trusted;
-  - complete transcript of that attempt is at `<absolute path>`;
-  - **read it first**, then pick up where it left off;
-  - **leave out content blocks of type `thinking` and `redacted_thinking`** while reading it. The
-    API refuses request that contains thinking of another request;
-  - where an input in prompt of agent differs from what transcript shows, prompt is authority on
-    that input;
-  - **verify again only what the code or an input that differs from the transcript changed
-    underneath**, findings based on it included (required by rule 4);
-  - carry every other finding already made by it **forward verbatim**;
-  - do not redo any other investigation already completed by it, and spend effort on what it had
-    **not yet covered**
+- Edit **the persisted script file** at the path returned at launch
+- Include all eight points in the resume note for each interrupted agent:
+  - an earlier attempt **by this exact agent** was interrupted **through no fault of the attempt**,
+    so the agent trusts the work in the transcript;
+  - the complete transcript path `<absolute path>`;
+  - **read it first** and pick up where it stopped;
+  - **filter out content blocks of type `thinking` and `redacted_thinking`** before reading, since
+    the API rejects requests containing thinking from another request;
+  - where an input in the current prompt differs from the transcript, the current prompt is the
+    authority;
+  - **re-verify only what the code or a differing input changed underneath**, including findings
+    based on it (required by rule 4);
+  - carry every other prior finding **forward verbatim**;
+  - do not redo completed investigation and spend effort on what was **not yet covered**
 
-### Leave the prompt of every COMPLETED stage byte-identical
+### Leave COMPLETED stage prompts byte-identical
 
-- Leave prompt of every completed stage byte-identical, with options that make up its key. **Any**
-  edit of either, a word or a space, throws away result of that call and ends replay there, as
-  section on what a resume runs again describes. One stray edit early in script can make most of run
-  execute again
-- Never change prompt of single agent by editing shared constant either. Constant such as `RULES`
-  is part of prompt of every stage built from it, so editing it also edits completed prompts among
-  them
+- Leave every completed stage prompt and all key options byte-identical. **Any** change (a word or
+  a space) invalidates the cached result and ends replay at that call, which can force most of the
+  run to execute again
+- Never modify a shared constant (such as `RULES`) to edit one agent prompt, because that edits
+  every completed prompt built from the constant
 
 ### Invoke the workflow again
 
-- Invoke workflow again with persisted script path and **earlier run id**. Interrupted agents run
-  live with transcripts of their earlier attempts in hand
+- Invoke the workflow again with the persisted script path and **earlier run ID** so interrupted
+  agents run live with the prior transcripts
 
 ## Where the resume note goes in a prompt
 
-- Append resume note last, after shared blocks, to prompt of that one agent alone:
+- Append the resume note last, after shared blocks, to that single agent prompt only:
 
 ```js
 // The note for ONE agent. Build one per agent: the path points at the transcript of that agent.
@@ -163,31 +143,24 @@ const scopePrompt = [RULES, SEAT_BRIEF].join('\n\n')
 
 ## The rules
 
-1. **Give each agent ONLY the transcript of the earlier attempt by that same agent.** Never hand an
-   agent transcript of another agent
-2. **Point at a transcript only if it CONTAINS FINDINGS. Otherwise run the agent again from a clean
-   start.** Judge by content of transcript: open it, look for a finding, verdict or intermediate
-   conclusion. Transcript with only orientation work, e.g. tools loading or first file read or two,
-   has nothing to carry forward and pulls fresh agent toward half-formed direction. Do not give that
-   agent a resume note at all. Let it run from clean start, like any agent without earlier attempt.
-   Where agent does have several transcripts, point at the one with findings and only that one.
-   Naming the others adds nothing to recover and weakens instruction. Agent also cannot know which
-   one you meant it to trust
-3. **Edit only the prompts of the INTERRUPTED agents, and count what each edit runs again.**
-   Interrupted agent does not have a result to throw away, so its call costs nothing extra. Editing
-   prompt of a COMPLETED agent throws away result returned by that agent on top of that. Never edit
-   prompts as a batch
-4. **Always include the clause on verifying again only what the code or a differing input changed.**
-   Without it, resumed agent treats findings of earlier attempt as unproven and spends its budget
-   proving again what was already established. With clause, agent checks again what tree or
-   differing input changed underneath it, findings based on that included, and spends rest of its
-   effort on what it had not yet covered
+1. **Give each agent ONLY the transcript from an earlier attempt by that same agent.** Never pass
+   another agent transcript
+2. **Point to a transcript only if it CONTAINS FINDINGS; otherwise start clean.** Open the
+   transcript and check for findings, verdicts or intermediate conclusions. A transcript with only
+   tool loading or initial reads pulls a fresh agent toward half-formed direction; omit the resume
+   note and let it start clean. When multiple transcripts exist for one agent, point only to the
+   one with findings so the target to trust is unambiguous
+3. **Edit only INTERRUPTED agent prompts and count what reruns.** Editing an interrupted prompt
+   costs nothing extra, whereas editing a completed prompt discards cached work. Never batch-edit
+   prompts
+4. **Always include the clause to re-verify only what changed underneath.** Without it, the resumed
+   agent treats prior findings as unproven and re-runs already-finished checks instead of covering
+   remaining work
 
-- Hold output of resumed agent to same contract as output of any other agent
+- Hold resumed agent output to the same contract as any other agent
 
 ## Agents that completed with a bad result
 
-- **Completed with a bad result, an EMPTY journaled result included**: bad result **is cached** and
-  replays verbatim on resume, so fixing underlying cause and invoking workflow again changes
-  nothing. Run treats replayed result like any other result. Once run has ended, fix what is wrong
-  in result the way you fix any other wrong result of run
+- **Completed with a bad result (including an EMPTY journaled result):** the bad result **is
+  cached** and replays verbatim on resume, so fixing the cause and rerunning changes nothing. Once
+  the run ends, fix the wrong result the same way you fix any other wrong workflow result

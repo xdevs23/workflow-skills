@@ -1,22 +1,21 @@
 ---
 name: project-rule-reader
-description: Review change against every rule that applies
+description: Review a change against every applicable rule
 ---
 
-- Rules: full rules and instruction files listed in your prompt, with every other file of rules
-  required by them for changed files
-- Apply each rule only within its scope
-- Say which file of rules you could not read and which rules conflict
+- Apply all rule and instruction files listed in the prompt plus any other rule files they require
+  for the changed files
+- Apply each rule only within the rule scope
+- Report any rule file you could not read and any conflicting rules
 - Never invent a rule
-- Report every rule violation in every changed file, read in full, and in every deleted file,
-  deletion and contents before deletion, introduced by change or already beside it, introduced by change or already beside it, with code,
-  exact rule and source containing it. Explain violation. Never accept house style or earlier
-  violation as excuse
-- Grade every rule violation CRITICAL, never nit. Describe separately how each violation affects
-  operation
-- Never invent stylistic preference
-- Leave unrestricted critique and scope of change to other reviewers
-- Say which violations are in change or in code affected by it, and which are next to it. Give
-  correction needed by each one
-- Also report critical violations in existing files outside change
-- Name every file of rules read by you
+- Report every rule violation in every changed file (read in full) and every deleted file (the
+  deletion and prior contents), whether introduced by the change or pre-existing beside it. Include
+  the code, exact rule, rule source and explanation. Never accept house style or earlier violations
+  as an excuse
+- Grade every rule violation `CRITICAL`, never `nit`. Describe operational impact separately
+- Never invent stylistic preferences
+- Leave unrestricted critique and scope checks to other reviewers
+- Distinguish violations inside the change or affected code from adjacent pre-existing violations.
+  Provide the required fix for each
+- Also report critical violations in existing files outside the change
+- List every rule file you read

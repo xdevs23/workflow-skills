@@ -1,71 +1,67 @@
 ---
 name: design-drafts
-description: Draw several design drafts for user to choose from
+description: Draw multiple design drafts for the user to choose from
 ---
 
 ## Drafts
 
-- Draw as many drafts as user asks for. Three when user does not name a number
-- Match screen changed by drafts: layout, theme and its color values, fonts, icon set, resolution
-  and density of target screen
-- Draw screen of app alone. Never draw status bar, taskbar, frame of device or other part of
-  operating system around it. Draw shell only where drafts change shell itself
-- Where screen does not have code yet, take resolution and fonts from what user named. Pick
-  resolution yourself when user did not name one
-- Keep drafts in folder of drafts in project cache defined by `workflow-skills:local-cache`
-- Write each page as standalone HTML file, all CSS inside it, as raw CSS or Tailwind classes
-- Draw draft of app screen in dark and light theme. Follow system setting
-- Copy font and image files used by product into folder of drafts. Draw with them
-- Load nothing from network
-- Use one realistic sample in every draft: real-looking names, texts and values. At least one long
-  value where length matters
+- Draw as many drafts as the user requests (three by default)
+- Match the target screen: layout, theme colors, fonts, icon set, resolution and display density
+- Draw only the app screen, omitting OS status bars, taskbars and device frames unless the drafts
+  change the shell itself
+- When the screen does not have code yet, take resolution and fonts from user words. Pick a
+  resolution yourself if unspecified
+- Store drafts in the drafts folder inside project cache per `workflow-skills:local-cache`
+- Write each draft as a standalone HTML file with all CSS inline (raw CSS or Tailwind classes)
+- Support dark and light themes following the system setting in app-screen drafts
+- Copy product fonts and images into the drafts folder and reference them locally
+- Load nothing from the network
+- Use one realistic sample across every draft (realistic names, text and values, including at least
+  one long value where length matters)
 
 ## Directions
 
-- Make each draft a different idea, e.g. glass panel over app, solid panel that shrinks app, or
-  floating island over part of screen. Drafts differing only in color, spacing or corner radius =
-  one direction
-- Name each direction in 1 to 3 words for its idea
-- Give each draft one-line description: view shown by it, still or animated, resolution
-- Draw every element shown by the screen in each draft
-- Animate draft where screen imitated by it animates
-- Draw states that change layout as separate drafts, e.g. smaller screen, values not reported by
-  source, text too long for its space
-- Do not write open points on drafts
+- Make each draft a distinct concept (such as glass overlay panel, shrinking solid panel or
+  floating island). Variations differing only in color, spacing or radius count as one direction
+- Name each direction in 1 to 3 words capturing the idea
+- Give each draft a one-line description: view shown, static or animated and resolution
+- Draw every element present on the screen in each draft
+- Animate drafts when the target screen animates
+- Draw layout-changing states as separate drafts (smaller viewport, missing source values,
+  overflowing text)
+- Omit open questions from drafts
 
 ## A whole screen
 
-- Draw each whole-screen draft, e.g. web page, dashboard or main view of app, as one complete
-  page, as it would ship. Never scale it to fit window
-- Lay out page at width of target screen. Page scrolls only where product scrolls: there at full
-  length, never cut to one viewport. Fixed-size screen stays at its size
-- Write overview page, one entry per draft: name, one-line description, link to draft
-- Write overview in dark mode, with name of change as title and one line under it saying what
-  drafts show. Draft pages contain only the screen
-- Draw all drafts and overview at once
+- Draw each whole-screen draft (web page, dashboard, main view) at full shipping size without
+  scaling to fit the window
+- Lay out at target width. Let the page scroll at full length only if the product scrolls; keep
+  fixed-size screens at exact target dimensions
+- Write a dark-mode overview page listing each draft with name, one-line description and link,
+  titled with the change name and a one-line subtitle. Keep individual draft pages screen-only
+- Draw all drafts and the overview in one pass
 
 ## A part of a screen
 
-- Draw drafts of part of screen, e.g. keyboard, panel or way to choose between two modes, on one
-  page in dark mode, with name of change as title. One numbered section per direction
-- Draw each direction inside real screen around that part, labeled with its name
-- End page with section showing directions side by side, small size, one column per direction,
-  one row per state, each direction with caption of its main property
+- Draw partial-screen drafts (keyboard, panel, mode toggle) on one dark-mode page titled with the
+  change name, one numbered section per direction
+- Show each direction inside the real surrounding screen labeled by name
+- End with a compact side-by-side comparison grid: one column per direction, one row per state and
+  a short caption noting the main property of each direction
 
 ## Finished page
 
-- At width and height of target screen: text does not overflow its box, nothing is cut at edge of
-  screen, long value of sample fits or is shortened the way product shortens it, section sized to
-  viewport height fits real viewport height
+- Verify at target dimensions: zero text overflow, zero edge clipping, long sample values fit or
+  truncate like the product and viewport-height sections match real viewport height
 
 ## After the choice
 
-- Whole screen: draw details of chosen direction as new drafts, with their entries on overview.
-  Keep each earlier draft beside its new version, labeled "Earlier draft"
-- Part of screen: draw details of chosen direction in new sections of same page. Put changed
-  detail next to its earlier version, labeled "Earlier draft" and "After"
+- Whole screen: draw refinements of the chosen direction as new drafts listed on the overview,
+  keeping each earlier version beside the new one labeled "Earlier draft"
+- Part of screen: add refinements as new sections on the same page, placing each changed detail
+  beside the prior version labeled "Earlier draft" and "After"
 
 ## Opening
 
-- Open overview or page for user
-- Keep chat message to path of overview and one line per direction
+- Open the overview or draft page for the user
+- Keep the chat message to the overview path and one line per direction

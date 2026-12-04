@@ -1,103 +1,97 @@
 ---
 name: running-copy-phase
-description: Text for product: copy contract, written text and checks it passes
+description: Manage product text: copy contract, written strings and verification checks
 ---
 
-- Give even a single string an intent, writing system and named source line
-- Agents for this work: `workflow-skills:copywriter` writes, `workflow-skills:copy-source-verify`
-  checks facts, `workflow-skills:copy-critic` audits text
+- Give even a single string an intent, writing system and cited source line
+- Agents: `workflow-skills:copywriter` writes, `workflow-skills:copy-source-verify` verifies facts
+  and `workflow-skills:copy-critic` audits text
 
 ## The two-layer contract
 
-- Write copy contract as two separate documents, intent catalog and writing system
+- Split the copy contract into two documents: an intent catalog and a writing system
 
 ### Intent catalog: per increment, the WHAT
 
 - Write one intent catalog per increment
-- Give every visible string a key and an intent stated at level of the goal, with these parts:
-  - **what the string must communicate**: the claim, phrasing left open;
-  - **where the reader is**: point reached by reader on meeting the string, and what reader needs
-    next;
-  - **the constraints**: interpolation parameters, casing rules and a **length limit**;
-  - **the shape of the data**: how lines break, where values are interpolated, which plural forms
-    exist;
-  - **whether the key is a copy key or invariant data**, as `workflow-skills:writing-product-text`
-    defines invariant data;
-  - **the surface**: either product screen, where reader uses product, onboarding and error states
-    included, or marketing page, where reader decides whether to use product
-- For slot on product screen, write as intent what reader reads or does in that slot
-- **Never put example prose or imagery from the designer into an intent.** Intent prescribing
-  imagery turns writer into translator of a draft by someone else, where writer should write from
-  the goal
+- Give every visible string a key and a goal-level intent specifying:
+  - **what the string must communicate**: the claim, leaving phrasing open;
+  - **where the reader is**: the reader context on seeing the string and what they need next;
+  - **constraints**: interpolation parameters, casing rules and a **length limit**;
+  - **data shape**: line breaks, interpolation positions and plural forms;
+  - **key kind**: copy key or invariant data per `workflow-skills:writing-product-text`;
+  - **surface**: product screen (using the product, including onboarding and errors) or marketing
+    page (deciding whether to use the product)
+- For a product-screen slot, describe what the reader sees or does in that slot
+- **Never put designer example prose or imagery into an intent.** Prescribing imagery turns the
+  writer into a translator instead of writing from the goal
 
 ### Writing system: global, the HOW
 
-- Write writing system as one document of rules for project that go beyond
-  `workflow-skills:writing-product-text`, e.g. name used for each thing and how each slot is built
-- Phrase every rule **positively, with a check that passes or fails**. Model needs replacement
-  named, since name for bad habit teaches it nothing
+- Write the writing system as one project document for rules beyond
+  `workflow-skills:writing-product-text` (product terminology and slot structure)
+- Phrase every rule **positively with a pass/fail check** naming the replacement, because naming a
+  bad habit alone does not specify what to write
 
 ## Specify the SENTENCE instead of the vibe
 
-Writer can act on how a sentence is built, cannot act on a mood.
+A writer can execute sentence structure rules, not mood words.
 
-**Adjectives for texture in a prompt, e.g. "punchy", "snappy", "bold", "crisp", directly produce the
-three-fragment pattern, although they were meant to avoid it** ("Verified. Ready. Go."). Word for
-texture refers to nothing on which model can base a sentence, so model falls back on most marked
-surface pattern known to it.
+**Texture adjectives in prompts ("punchy", "snappy", "bold", "crisp") directly trigger the
+three-fragment pattern ("Verified. Ready. Go.").** Because texture words do not specify sentence
+structure, models default to that cliché.
 
-- Same rule for length: **set the length limit for the whole SLOT, never per line.** Writer reads
-  character limit per line as "one fragment per line" and produces staccato pattern directly
+- Apply the same rule to length: **set the length limit for the whole SLOT, never per line.**
+  Per-line limits cause one-fragment-per-line staccato output
 
 ## Voice and tone are INPUTS, never hardcoded
 
-- Take voice and tone from three inputs supplied per project, copied VERBATIM to every writer:
-  1. **One sentence giving the speaker and the situation**, e.g. "a knowledgeable friend explaining
-     this across a table". Speaker and situation can be checked, "warm but professional" cannot
-  2. **2–3 admired samples**, so writer can match *spread of sentence lengths*
-  3. **A SOURCE block**: document with facts
+- Supply voice and tone per project via three inputs copied VERBATIM to every writer:
+  1. **One sentence naming speaker and situation** (such as "a knowledgeable friend explaining this
+     across a table"), which is verifiable unlike "warm but professional"
+  2. **2–3 admired samples** so the writer matches *sentence-length spread*
+  3. **A SOURCE block**: the project facts document
 
 ## Required variants
 
-- Ask for **structurally distinct variants** of strings named in
+- Request **structurally distinct variants** for the key strings named in
   `workflow-skills:writing-product-text`
-- Pick variant that ships yourself, by intent of slot, SOURCE and writing system
+- Pick the shipping variant yourself against slot intent, SOURCE and the writing system
 
 ## Multilingual (only if the product ships more than one locale)
 
-- Ban meta-characters reserved by string library unescaped, e.g. separators for plurals or
-  context, delimiters for interpolation. One left unescaped can silently cut rendered string short
-- Every locale has exactly same set of keys. Missing key shows raw key path to visitor
+- Ban unescaped string-library meta-characters (plural/context separators, interpolation
+  delimiters) because one unescaped character can silently truncate rendered text
+- Require identical key sets across all locales so visitors never see raw key paths
 
 ## What the finished copy passes
 
-- **Mechanical check: a committed tool run with ONE COMMAND**, recomputing everything from files:
-  key parity across locales, length limits for slots, syntax rules, forbidden literals, leaked
-  source language. Value identical to the one in pivot language counts as suspect unless empty
-- Every factual claim matches document with facts *and* live artifact, in every language. Every
-  superlative has proof. **What was observed counts, never what was recalled:** wording of real
-  artifacts is fetched, transcribed and labeled "observed"
-- Every sentence names its source line, has subject and finite verb, and carries no marker of
-  machine-written text
-- No item of whole list of work is missing entirely
+- **One-command committed mechanical check** recomputing everything from disk: locale key parity,
+  slot length limits, syntax rules, forbidden literals and leaked source text (a value matching the
+  pivot language is suspect unless empty)
+- Every factual claim matches both the facts document *and* the live artifact in every locale, with
+  proof for every superlative. **Only observed text counts:** fetch, transcribe and label real
+  artifact wording as "observed"
+- Every sentence cites a source line, has a subject and finite verb and avoids machine-written
+  patterns
+- Nothing from the scope list is missing
 
 ## The forbidden-literals manifest
 
-- When copy replaces placeholder prose from design draft, list **distinctive phrases** of draft as
-  explicit ban list for mechanical check, all locales and calques included
-- Exempt generic words of interface, e.g. "Sign in", "Learn more"
+- When replacing design-draft placeholder text, list **distinctive draft phrases** (including all
+  locales and calques) in the mechanical check ban list
+- Exempt generic UI labels like "Sign in" or "Learn more"
 
 ## Laws
 
-- **Write the copy first, and let implementation use only finished strings.** Never commit
-  placeholder prose to tree
-- **Create every key empty.** Let copy fill it
-  - Placeholder text inside a key looks like finished copy to everyone who comes across it later.
-    Writer skips key, critic finds sentence to audit, product ships with placeholder
-- **Show the user every slot reported by the copywriter for redesign**, with part of screen the
-  copywriter named, listed apart from slot never written
-- Do not implement screen containing that slot until redesigned slot has copy
+- **Write copy first and build implementation only with finished strings.** Never commit
+  placeholder copy
+- **Create every key empty** so the copywriter fills it. Placeholder text looks finished to later
+  readers and ships by accident
+- **Show the user every slot flagged for redesign by the copywriter** alongside the named screen
+  part, separate from unwritten slots
+- Do not implement a screen with a flagged slot until the redesigned slot has copy
 
 ## Rules in other skills
 
-- Follow `workflow-skills:writing-product-text` for rules of text written in copy phase
+- Follow `workflow-skills:writing-product-text` for rules on text written during the copy phase

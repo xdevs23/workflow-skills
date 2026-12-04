@@ -1,53 +1,49 @@
 ---
 name: handling-errors
-description: Write what system does when operation fails: error returned, retries, fallbacks, messages shown to people or agents
+description: Define system behavior on operation failure: returned errors, retries, fallbacks and messages for people or agents
 ---
 
-- Never let transient failure discard good value
-- Fail loud. Something that must be handled raises error when nothing handles it
-- Return error as typed value identifying what failed and containing the error that caused it, so
-  caller can match on it
-- Turn error into text only where it is shown or logged
-- Report success from confirmed result. Step that can fail returns its outcome. Next step and
-  message to user depend on it
-- Pass failure across language or process boundary as data, never as panic or exception unwinding
-  across it
-- Show error to person or agent only when system cannot recover by itself and only a person can fix
-  the cause, e.g. the one who sees it, a person reachable by them, or the developers. Until then,
-  let system recover: it retries temporary failure, or continues without failed part
-- Give every error shown to person or agent a next step, drawn from one central source, never a
-  hint written for one case. "Image processing failed." is incomplete. Error whose next step is
-  what system could have done itself is also incomplete, e.g. "Image processing failed. Try again
-  later."
-  - For cause they can fix, show how to fix it: "Image couldn't be processed, because its metadata
-    is invalid. Upload an image with valid metadata, or convert it to another format first."
-  - For cause in system, show what they can try meanwhile: "Image failed to process due to a server
-    error. We have recorded the failure and will work on a fix. In the meantime, try a smaller
-    resolution or another format."
-  - When nothing left to try, show where to check on recorded failure later
-- Log every failure whose cause lies in system, each failed try of a retry included. Say in plain
-  words in error shown for it that it was recorded
-- Always send failure back to waiting caller, never only log it on other side
-- Make system retry by itself failure known to be temporary, e.g. refusal reporting that other
-  side is busy, or network failure, as long as operation is safe to repeat. Operation is safe to
-  repeat when it changes nothing, or when it contains id derived from durable state by which other
-  side recognizes a repeat
-- Never retry automatically failure not known to be temporary, e.g. refused validation or failure
-  that cannot be classified. Show it as error with next step
-- Show running retry as progress with number of tries so far, e.g. "Image processing failed,
-  retrying (3 attempts)…", never as error
-- Wait between tries for time given by refusing system, e.g. in `Retry-After` header. Otherwise wait
-  for randomized pause growing up to longest wait acceptable for purpose of the work
-- Retry until work succeeds or its purpose is gone, never until count or time limit set by system
-  itself. Do not retry work that would need such limit
-- Treat retry failing again and again as defect in code, found through logs and fixed there
-- Give person waiting on retry a way to cancel it
-- Give every retry not watched by anybody a condition under which its result is no longer needed
-- Once retry has failed several times, show beside its progress, as information and never as
-  error, that problem is known and being taken care of, and where to check on work later, e.g.
-  "We're having trouble processing this request and have recorded the incident. Come back later to
-  check on its status."
-- Give caller waiting on work the same information as the response
-- When external system rejects optional part of request, degrade result instead of failing. Send
-  fallback request without that part. Show visible note that it was left out
-- Retry temporary failure of fallback like any other. Show refusal from fallback as error
+- Never let a transient failure discard a good value
+- Fail loud. Any condition that must be handled raises an error when unhandled
+- Return errors as typed values naming what failed and wrapping the underlying cause so callers can
+  match on them
+- Convert an error to text only where it is displayed or logged
+- Report success only from a confirmed result. Every fallible step returns an outcome that drives
+  the next step and user message
+- Pass failures across language or process boundaries as data, never as panics or exceptions
+  unwinding across the boundary
+- Show an error to a person or agent only when the system cannot recover automatically and human
+  action is needed (the viewer, someone they can reach or developers). Otherwise let the system
+  recover by retrying temporary failures or continuing without the failed part
+- Give every displayed error a next step drawn from one central source, never a one-off hint.
+  "Image processing failed." is incomplete. Telling the user to do what the system should do
+  itself ("Image processing failed. Try again later.") is also incomplete:
+  - When the user can fix the cause, show how: "Image could not be processed because the metadata is
+    invalid. Upload an image with valid metadata or convert it to another format first."
+  - When the cause is internal, show what to try meanwhile: "Image failed to process due to a
+    server error. We have recorded the failure and will work on a fix. In the meantime, try a
+    smaller resolution or another format."
+  - When nothing else can be tried, show where to check on the recorded failure later
+- Log every internal system failure, including every failed retry attempt. State plainly in the
+  displayed error that the failure was recorded
+- Always return failures to the waiting caller instead of only logging them on the other side
+- Automatically retry failures known to be temporary (such as busy responses or network errors)
+  when the operation is safe to repeat (read-only or carrying a durable idempotency key)
+- Never auto-retry failures not known to be temporary (validation refusals or unclassified errors).
+  Display them as errors with a next step
+- Show an active retry as progress with attempt count ("Image processing failed, retrying (3
+  attempts)…"), never as an error
+- Wait between retries for the duration given by the remote system (such as `Retry-After`).
+  Otherwise use a randomized backoff up to the longest acceptable wait for the operation
+- Retry until the operation succeeds or stops being needed, never up to an arbitrary internal retry
+  count or timeout. Do not retry operations that would require an arbitrary cap
+- Treat persistently failing retries as a code bug to diagnose in logs and fix
+- Give any person waiting on a retry a way to cancel it
+- Give every unwatched retry a condition that stops it once the result is no longer needed
+- After repeated retry failures, show beside progress (as info, never as an error) that the problem
+  is recorded and where to check later: "We are having trouble processing this request and have
+  recorded the incident. Come back later to check status."
+- Give callers waiting on work the same status information as the response
+- When an external system rejects an optional request part, degrade instead of failing: send a
+  fallback request without that part and show a visible note that it was omitted
+- Retry temporary failures on fallbacks like any other request. Show fallback refusals as errors

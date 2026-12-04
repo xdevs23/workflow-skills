@@ -1,18 +1,16 @@
 ---
 name: pull-request
-description: Open PR, and write or update its description
+description: Open a pull request and write or update the description
 ---
 
-- Rules of `workflow-skills:hygiene` apply to title, description and every picture attached to
-  pull request
-- Write title and description by `workflow-skills:copywriting`
+- Apply `workflow-skills:hygiene` to the title, description and every attached image
+- Write the title and description per `workflow-skills:copywriting`
 
 ## The template
 
-- Keep description, e.g. `body.md`, and its pictures in project cache defined by
-  `workflow-skills:local-cache`
-- Fill `<model>` with every model that wrote commits of change. Model that opens pull request
-  counts only when it wrote commits
+- Store the description (`body.md`) and images in project cache per `workflow-skills:local-cache`
+- List in `<model>` every model that authored commits in the PR. Include the model opening the PR
+  only if it authored commits
 
 ```markdown
 > [!NOTE]
@@ -54,84 +52,75 @@ description: Open PR, and write or update its description
 Closes #<n>
 ```
 
-- Write title in commit subject style of project, as plain outcome
-- Let description grow only as far as change needs. Description of one-line fix still contains
-  value sentence, one sentence under each required heading, one evidence line and picture
+- Write the title in project commit-subject style as a plain outcome
+- Scale description length to the change. Even a one-line fix still includes the value sentence,
+  one sentence per required heading, one evidence line and an image when applicable
 
 ## The parts
 
-- Write under "What value this provides" one or two plain sentences: benefit for reader or user once
-  change is merged. Leave out every file name
-- Write under "The previous problem" what was wrong or missing and where it showed, with cause when
-  known
-- Write under "The change" one bullet per behavior. Leave out any list of files
-- End "The change" with **Left out:** bullet: what change deliberately does not do, and where that
-  is followed up
-- Open "Evidence" with picture described in section "Evidence pictures"
-- Follow picture with before and after in numbers or output, e.g. test that failed and now passes,
-  or a measurement
-- List under "Evidence" each command that ran, with its result and counts. Line only saying tests
-  pass makes a claim and gives reader nothing to check
-- End "Evidence" with **Not checked:** bullet: what did not run and why
-- Say after **Undo:** whether a revert undoes change, or what a revert does not undo, e.g. data, a
-  migration or a published API
-- Name after **Reaches:** who or what notices change
-- Name after **Needs:** deploy order, manual steps, other pull requests to merge first. Or say
-  nothing is needed
-- Write under "Review" only where to start reading
-- Never ask for feedback or put question to reviewer under "Review"
-- Leave "Review" out when there is nothing to point at
-- Replace placeholder `<the section printed by pr-lines, heading included>` with section printed by
-  `pr-lines`, as section "The line graphic" describes. Never write it by hand
-- End with `Closes #<n>` for each issue closed by change, and link to each related pull request.
-  Leave line out when there is neither
-- Leave out checklists, "Summary" heading, release-note block unless rules of project ask for one,
-  requests for review, review rounds of the change, and "Generated with" footer. Note
-  alert already says who wrote description
+- Under "What value this provides", write one or two plain sentences stating the benefit after
+  merge. Omit file names
+- Under "The previous problem", describe what was wrong or missing, where it appeared and the cause
+  if known
+- Under "The change", write one bullet per behavior. Omit file lists
+- End "The change" with a **Left out:** bullet stating what was intentionally omitted and where it
+  will be followed up
+- Open "Evidence" with the image from "Evidence pictures" below
+- Follow the image with concrete before/after numbers or output (such as a test that failed and now
+  passes, or a measurement)
+- List every command run under "Evidence" with results and counts. Saying "tests pass" without
+  output proves nothing
+- End "Evidence" with a **Not checked:** bullet stating what did not run and why
+- After **Undo:**, state whether reverting undoes the change or what a revert leaves behind (data,
+  migrations, published APIs)
+- After **Reaches:**, state who or what observes the change
+- After **Needs:**, list deploy order, manual steps or prerequisite PRs, or state none are needed
+- Under "Review", state only where to start reading
+- Never ask for feedback or pose questions to reviewers under "Review"
+- Omit "Review" when there is nothing specific to point to
+- Replace `<the section printed by pr-lines, heading included>` with exact `pr-lines` output. Never
+  write it by hand
+- End with `Closes #<n>` for each closed issue and links to related PRs. Omit if none apply
+- Omit checklists, "Summary" headings, release notes (unless required by project rules), review
+  requests, review-round logs and "Generated with" footers. The note alert already identifies the
+  author
 
 ## Evidence pictures
 
-- Attach to change of rendered output, in browser, native toolkit or terminal, one evidence sheet
-  per changed surface, from capture on base commit and one on head commit, as
-  `workflow-skills:visual-verification` describes
-- Attach to any other change, e.g. to logic, data, a flow, tooling or a skill, one before and after
-  picture drawn as `workflow-skills:visual-decisions` describes
-- Do not attach picture to change with nothing to draw, e.g. wording fix or dependency raise. Say
+- For rendered output changes (browser, native UI, terminal), attach one evidence sheet per changed
+  surface from base and head captures per `workflow-skills:visual-verification`
+- For other changes (logic, data, flows, tooling, skills), attach one before/after diagram drawn
+  per `workflow-skills:visual-decisions`
+- Skip images when there is nothing visual to draw (wording fixes, dependency bumps) and explain
   why in one line under "Evidence"
-- Show base commit on left of before and after picture, labeled "Before, <short base commit>". Head
-  commit on right, labeled "After, <short head commit>"
-- Draw before and after picture new from code at both commits, with only what change changed. Never
-  reuse draft page of change
-- Leave out of before and after picture: Updated marks, explaining paragraphs
-- Attach before and after picture as PNG screenshot of page on which it is drawn
+- Show the base commit on the left labeled "Before, <short base commit>" and head on the right
+  labeled "After, <short head commit>"
+- Draw before/after diagrams fresh from code at both commits showing only what changed. Never reuse
+  the draft page
+- Omit Updated marks and explanatory paragraphs from before/after diagrams
+- Attach the before/after diagram as a PNG screenshot of the HTML page
 
 ## The line graphic
 
-- `pr-lines` draws graphic: Python program `tools/pr-lines.py` in directory of installed plugin
-  under plugin cache, or in this repository. It takes base commit, i.e. merge base shared by
-  target branch and head, and head commit, inside repository or with `--repo`
-- With Nix: `nix run path:<plugin directory>#pr-lines -- <base> <head> --out lines.png`, which
-  brings Python, git, resvg and Mona Sans fonts. Without plugin directory:
+- Generate the graphic with `tools/pr-lines.py` (in the installed plugin cache or this repo),
+  passing the merge-base commit and head commit (inside the repo or via `--repo`)
+- With Nix: `nix run path:<plugin directory>#pr-lines -- <base> <head> --out lines.png` (provides
+  Python, git, resvg and Mona Sans). Without a local plugin directory:
   `nix run github:xdevs23/workflow-skills#pr-lines -- <base> <head> --out lines.png`
-- Without Nix: Python 3.10 or later, git 2.40 or later, resvg (`--resvg <executable>` where not on
-  `PATH`) and Mona Sans (`--fonts <directory>`)
-- When a kind is wrong for project, e.g. Markdown files that are the product, add lines with
-  `pr-lines` attribute to `.gitattributes` of repository, e.g. `skills/** pr-lines=code`. `pr-lines`
-  reads them at head commit. They override shared rules for every path matched by them
-- Expect line in `.git/info/attributes` of clone to override both committed `.gitattributes` and
-  shared rules, as local override for that clone alone
+- Without Nix: requires Python 3.10+, git 2.40+, `resvg` (`--resvg` if not on `PATH`) and Mona Sans
+  (`--fonts <directory>`)
+- To override file categories (such as Markdown files that are the product), add `pr-lines`
+  attributes to `.gitattributes` (for example, `skills/** pr-lines=code`), read at head commit
+- `.git/info/attributes` overrides both `.gitattributes` and defaults locally for that clone only
 
 ## Opening and updating
 
-- `--attach` needs `gh` [2.99.0](https://github.com/cli/cli/releases/tag/v2.99.0) or newer
-- Open pull request with `gh pr create --title "<title>" --body-file body.md --attach lines.png
-  --attach evidence.png`. Pass each picture to `--attach` with path by which description refers
-  to it. GitHub CLI uploads picture and replaces that reference with address of upload
-- Leave out `--attach` on host other than github.com and GitHub Enterprise Cloud, e.g. GitHub
-  Enterprise Server, where GitHub CLI cannot upload pictures. There follow rules of project for
-  pictures, or put pictures where project hosts images, refer to them by that address and say so
-  under "Evidence"
-- After each push, description matches new head: line graphic, evidence picture and every other
-  part
-- Update pull request with `gh pr edit <number> --body-file body.md --attach lines.png --attach
-  evidence.png`. Attach every picture again
+- `--attach` requires `gh` [2.99.0](https://github.com/cli/cli/releases/tag/v2.99.0) or newer
+- Open PRs with `gh pr create --title "<title>" --body-file body.md --attach lines.png --attach
+  evidence.png`, matching every image path referenced in the body so `gh` uploads and rewrites URLs
+- Omit `--attach` on hosts other than github.com and GitHub Enterprise Cloud (such as GitHub
+  Enterprise Server). Follow project image hosting rules, link those URLs and note it under
+  "Evidence"
+- After every push, update the line graphic, evidence image and text to match the new head
+- Update PRs with `gh pr edit <number> --body-file body.md --attach lines.png --attach
+  evidence.png`, re-attaching every image

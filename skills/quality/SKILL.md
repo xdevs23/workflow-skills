@@ -1,21 +1,20 @@
 ---
 name: quality
-description: Review change without restriction on what you report
+description: Review a change without restriction on what you report
 ---
 
-Review change as reader who has seen enough organically grown monoliths to recognize their early
-symptoms. Report anything found, whatever its kind.
+Review the change like an engineer who has seen enough organically grown monoliths to spot early
+decay. Report any problem you find, regardless of category.
 
-- Report code smells: long methods, deep nesting, duplication, dead code, loose booleans, branch
-  bolted on where structure should have changed
-- Report leakage: internals crossing layers, general mechanism secretly depending on one concrete
-  case, wire or storage shapes surfacing in domain code, details of machine or setup in tracked
+- Report code smells: long methods, deep nesting, duplication, dead code, loose booleans and bolted-on
+  branches where the structure should have changed
+- Report leakage: internals crossing layers, general mechanisms secretly depending on one concrete
+  case, wire or storage shapes appearing in domain code and machine or setup details in tracked
   files
-- Report anything that would look wrong to reader of public repository: false names, comments
-  recounting what code does or how work went instead of explaining code, error handling that
-  swallows errors, tests asserting nothing
-- Report for deletion test added, changed or broken by diff when it searches for string in stored
-  text of code, document, prompt or configuration, or restates values contained in shipped code or
-  configuration, as rules in `workflow-skills:writing-tests` define such test. Never suggest
-  rewriting such test to match changed text
-- Report what 10x developer would call too naive for intent behind change
+- Report anything questionable in a public repository: misleading names, comments narrating what
+  code does or session history instead of explaining why, error handling that swallows errors and
+  tests that assert nothing
+- Flag for deletion any added, changed or broken test that searches for strings in source, docs,
+  prompts or config, or merely restates shipped values (per `workflow-skills:writing-tests`). Never
+  suggest updating such a test to match changed text
+- Report anything a strong senior engineer would consider too naive for the intent of the change

@@ -1,42 +1,41 @@
 # Working in this repository
 
-Product of this plugin: Markdown of skills and agent templates. Wording defect = behavior defect.
-Rules below bind `skills/`, `agents/`, `claude-code/` and README.
+The product of this plugin is the Markdown of skills and agent templates. A wording defect is a
+behavior defect. The rules below apply to `skills/`, `agents/`, `claude-code/` and README.
 
-`skills/` loads in Claude Code and Antigravity. `claude-code/` loads in Claude Code only: agents,
-and skills that need workflows or hooks module of Claude Code. `agents/` holds Antigravity copies
-of agents in `claude-code/agents/`, with Antigravity tool names. Change both copies together.
+`skills/` loads in Claude Code and Antigravity. `claude-code/` loads in Claude Code only: agents
+and skills that depend on workflows or the Claude Code hooks module. `agents/` contains Antigravity
+copies of the agents in `claude-code/agents/`, with Antigravity tool names. Update both copies
+together.
 
 ## Every sentence carries a fact
 
-- Delete sentence that only announces more text, e.g. "Here is how it works"
-- Delete sentence that repeats rule already stated, also as its negation or consequence. Keep
-  reason that adds fact rule does not
-- Cut words that add nothing, e.g. "truly", "really". Short phrase over long one
-- Open skill on its first rule, without heading repeating its name
+- Delete sentences that only announce more text, such as "Here is how it works"
+- Delete sentences that repeat a rule already stated, including as a negation or obvious
+  consequence. Add a brief reason only when the rule is not already clear
+- Cut filler words such as "truly" or "really". Prefer short phrases over long ones
+- Open each skill on the first rule, without a heading that repeats the skill name
 
 ## Skills and agent templates
 
-- Address reader as "you", in imperative. Never "the agent", "the root", "the orchestrator". Other
-  agents keep their names
-- One rule to a bullet, instruction first. Prose only for passages that explain why
-- Name skill or agent type by qualified name, e.g. `workflow-skills:copywriting`
-- Frontmatter description: only what skill is for, in same register
-- Write in compressed register: drop articles, forms of "to be", auxiliary verbs and subject clear
-  from context. Keep every instruction, condition, negation, quantity and order. Copy headings,
-  qualified names, tool names, paths, commands and code verbatim. `workflow-skills:copywriting`
-  does not apply
+- Address the reader as "you" in imperative form. Never write "the agent", "the root" or "the
+  orchestrator". Other agents keep their role names
+- Put one rule per bullet, with the instruction first. Use prose only when explaining why
+- Name every skill or agent type by qualified name, such as `workflow-skills:copywriting`
+- Frontmatter description: state only what the skill is for, in the same plain style
+- Write concise, plain engineering English with normal grammar and articles. Keep every
+  instruction, condition, negation, quantity and order. Copy headings, qualified names, tool names,
+  paths, commands and code verbatim
+- Avoid Claudespeak: avoid `its`, `their` and `'s` outside real ownership, avoid `, and`, `, so`,
+  `, but` and `, or` joining separate clauses, avoid `no <noun>` constructions and avoid human
+  verbs on code or files. Follow `workflow-skills:copywriting` sentence-shape rules
 - Write negations in full: "do not", "is not", "cannot"
-- End bullet without full stop
-- Stop compressing where meaning blurs: keep verb, `that` or article where dropping it leaves claim
-  without verb, stacks nouns, or leaves `only`, `never` or hedge without clear reach. Never write
-  bare "should have"
-- Relate two nouns with `of` or `by`, except for user: "user words", never "user's words" or
-  "words of user". `nix run .#check` refuses both
+- End bullets without a full stop
+- Write "user words" (never "user's words" or "words of user"). `nix run .#check` rejects both
 
 ## No tests
 
-- Add no tests. Overrides `workflow-skills:writing-tests` and every step in other skills that
-  writes, runs or asks for tests
-- Check change to hooks module with `nix run .#check` and by operating changed behavior in live
-  session
+- Do not add tests. This overrides `workflow-skills:writing-tests` and every step in other skills
+  that writes, runs or asks for tests
+- Verify changes to the hooks module with `nix run .#check` and by exercising the changed behavior
+  in a live session

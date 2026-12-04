@@ -1,183 +1,163 @@
 ---
 name: designing-architecture
-description: Design or plan shape of change or system: modules, layers, interfaces, where data, state and decisions live, how much to build
+description: Design the structure of a change or system: modules, layers, interfaces, data ownership and scope
 ---
 
 ## The hollow lattice
 
-- Design architecture as hollow lattice. New module slots in without change to core. Core containing
-  details of modules plugged into it = defective
-- Add new kind of thing, e.g. message type, provider or module, by registering it in registry.
-  Never by editing shared switch or enum
-- Dispatch data to handler for it by identifier included in data for that purpose, e.g. type
-  declared in data. Never by matching names or pulling key out of payload
-- Let shape of data flow show intent. Before writing step named after outcome, e.g. "ensure first"
-  or "start turn", check whether data flow already produces that outcome, or would after small
-  change
-- Never name concrete case in shared code. Leave module types, shapes of providers and words from
-  domain out of generic code
-- Design, name and word platform concept apart from first consumer using it. Plug consumers in as
-  subsystems under the concept
-- Let nothing cross boundary between layers unchanged. Convert data arriving at layer into typed
-  fields defined in that layer, which do not mention any detail of other layer. Convert data back
-  into form used by other layer when it goes back
-- Map every field of form used by other layer, or drop field on purpose
-- Hand collaborators in, never fetch them from global registry
-- Give each source of a value and each way of building a dependency one unit. Change of source then
-  edits only that unit and composition root, the place where app creates dependencies and hands
-  them in
-- Put into base interface only members present in every implementation
-- Connect two subsystems that must communicate through one named bridge, so neither contains details
+- Design architecture as a hollow lattice where new modules plug in without editing core. Core code
+  containing details of plugged-in modules is defective
+- Add new kinds of components (message types, providers, modules) by registering them in a
+  registry, never by editing a shared switch or enum
+- Dispatch data to handlers using an explicit identifier declared in the data (such as a type
+  field), never by matching names or probing keys out of payloads
+- Let data flow express intent. Before adding an imperative step ("ensure first", "start turn"),
+  check whether the data flow already produces that outcome or would after a small adjustment
+- Never name a concrete case in shared code. Keep module types, provider shapes and domain terms
+  out of generic code
+- Design and name each platform concept independently of the first consumer. Plug consumers in as
+  subsystems under that concept
+- Never pass data across a layer boundary unchanged. Convert incoming data into typed fields
+  defined by the receiving layer without leaking details from the other layer. Convert back on
+  return
+- Map every field from the other layer or drop unused fields explicitly
+- Inject collaborators instead of fetching them from a global registry
+- Give each value source and dependency builder one dedicated unit so changing a source edits only
+  that unit and the composition root
+- Put only members shared by every implementation into a base interface
+- Connect two subsystems that must talk through one named bridge so neither knows internal details
   of the other
-- Keep contracts tiny: one or two required members, rest optional or derived
-- Hide much behavior behind small interface. Caller finishes one operation with one call. Options of
-  module never expose its internal steps
-- Never mistake deep chain of calls for deep module. Chain of calls spreads one operation across
-  many layers. Deep module puts it behind one interface
-- Discover interface from inside out, from what implementing code does and needs, one piece at a
-  time
-- Refactor wrong foundation. Delete machinery compensating for it
+- Keep contracts small: one or two required members, with the rest optional or derived
+- Hide substantial behavior behind a small interface so callers complete one operation in one call
+  without options exposing internal steps
+- Do not confuse a deep call chain with a deep module. Call chains scatter one operation across
+  layers while a deep module hides it behind one interface
+- Discover interfaces from the inside out based on what implementing code actually needs, one piece
+  at a time
+- Refactor a wrong foundation and delete machinery compensating for it
 - Preserve useful abstractions
-- Choose structures that show intent
-- Build code in distinct modules, layers and interfaces: one adapter handles input, another
-  output, core contains details of neither, UI separate from renderer drawing it
+- Choose structures that make intent obvious
+- Separate input adapters, output adapters, core logic and UI from renderers into distinct modules
+  and layers
 
 ## Separation and ownership
 
-- Keep data, logic and presentation in distinct layers
-- Put each part of new feature into the layer already present in project for its kind, e.g. model
-  into models, queries into services, handlers into routes. Package or module for one feature
-  bundling several layers is not a layer of its own, also when each layer is separate file inside
-  it
-- Give each component one job. Put check into component responsible for what it checks
-- Cut modules by knowledge owned by each, never by order in which code runs, e.g. load, validate,
-  transform, save. Code running at different times belongs to one module when it protects same
-  decisions
-- Boundary, e.g. endpoint or command handler, only passes what caller asked for on to code
-  containing the business logic
-- Let shell or adapter only package the application
-- Write decisions of business logic as pure functions of values handed in: same input gives same
-  output, without side effects. Let entity owning state apply result, only where data read is
-  unchanged, e.g. in one transaction or by version check. Keep I/O at edges
-- Let each entity own its state and lifecycle. Never build god object, bag of loose state or
-  global mutable state behind lock
-- Prefer asking another entity through its contract over reading its stored state directly
-- Keep state shared between tasks in one task. Let other tasks send that task messages
-- Never let shared component, e.g. web server, database or message bus, wait for or depend on
-  setup of services using it
+- Keep data, logic and presentation in separate layers
+- Place each part of a new feature in the existing project layer for that kind (models in models,
+  queries in services, handlers in routes). A feature folder bundling multiple layers is not a
+  layer, even with separate files inside
+- Give each component one job and place each check in the component responsible for what it checks
+- Partition modules by owned knowledge, never by execution order (load, validate, transform, save).
+  Code running at different times belongs together when it protects the same decisions
+- Boundaries (endpoints, command handlers) only forward caller inputs to business logic
+- Shells and adapters only package the application
+- Write business-logic decisions as pure functions without side effects. Let the state-owning
+  entity apply the result only if the read data is unchanged (transaction or version check),
+  keeping I/O at the edges
+- Let each entity own state and lifecycle. Avoid god objects, bags of loose state and global
+  mutable state behind locks
+- Prefer asking another entity through a contract over reading stored state directly
+- Keep task-shared state inside one task and communicate with it via messages
+- Never let a shared component (web server, database, message bus) wait for or depend on consumer
+  service setup
 
 ## Truth, state and decisions
 
-- Make each decision in one place, record it once, let all other code read the record. Delete check
-  that derives same decision a second time
-- Define once a value on which two programs or languages must agree
-- Keep truth in durable state, e.g. database. Event only signals that stored data changed and
-  contains ids and flags, never content. Receiver fetches current data from store by id. Recovery
-  from crash reads stored data
-- Act in handler on source identified in event, never on ambient "current" instance
-- Derive state. Never store it beside data from which it follows. This rule comes before preference
-  for asking through contract: read stored state of another entity directly before storing data
-  derived from it
-- Never treat cache, shortcut or any other optimization as truth. Everything works without it,
+- Make each decision in one place, record it once and let all other code read that record. Delete
+  duplicate checks that re-derive the same decision
+- Define once any value on which two programs or languages must agree
+- Keep truth in durable state (such as a database). Events only signal change with IDs and flags,
+  never payload content; receivers fetch current data by ID and recover from crashes from stored
+  data
+- Act in handlers on the source identified in the event, never on an ambient "current" instance
+- Derive state instead of storing it beside source data. This overrides preferring contracts: read
+  stored state of another entity directly before duplicating derived data
+- Never treat a cache, shortcut or optimization as truth. Everything must still work without it,
   only slower
-- Make derived form, e.g. source data formatted for one consumer or form for display, rebuildable
-  from data from which it was derived. Never read it back as data
-- Design durable identity and links so display keys, order and hierarchy derive from data on read,
-  eliminating stored counters, renumbering and collisions by structure, e.g. derive top-level key
-  from row id (`#21`) and nested key from parent id and sibling order (`#10.3`), so un-nesting
-  clears parent link and yields `#21` without conflict
-- Make optimizations, caches and buffers smoothing jitter pluggable, so each can be removed and
-  system tested without it
-- Compute expensive derived value, e.g. layout or measurements made on text, once per change of
-  inputs from which it is computed. Events, observers, subscriptions or another push mechanism may
-  report the change
-- Keep state deterministic and reloadable. Correctness never depends on short-lived state in
-  client
-- Let mutation return only success or failure
-- Let side effects react to notification reporting that data changed, never run inside the mutation
-- Use subscription, e.g. websockets, long polling or event stream, wherever one can be used
-- Prefer reactive, event-driven and data-driven designs over chains of calls where each step
-  starts the next
-- Make work demand-driven with backpressure. Fetch, read or compute something only when next stage
-  can take it
-- Add queue, buffer or cache only where design includes it together with its purpose
-- Design data structures first. Before building, trace each main way code reads and writes data
-  through proposed structure. Structure that serves traced read or write only once map or index is
-  added later is wrong. Put map or index needed by trace into structure from start. Cache stays
-  optimization under rules above
-- Make work idempotent at stated granularity, checked against durable state
-- Derive ids sent to another system from durable positions, e.g. id of stored row or offset in log
-  from which the work came
-- Before performing action, durably write what it acts on, so action refers to that stored record
-  and recovery after crash replays from it
-- Never compute first and insert later. Never predict future id
+- Make derived forms (consumer projections, display formats) rebuildable from source data and never
+  read them back as source data
+- Design durable identity and links so display keys, order and hierarchy derive on read, avoiding
+  stored counters, renumbering and collisions (for example, derive `#21` from row ID and `#10.3`
+  from parent ID plus sibling order so un-nesting clears the parent link cleanly)
+- Make optimizations, caches and jitter buffers pluggable so each can be disabled and tested
+  without
+- Compute expensive derived values (layout, text measurements) once per input change via events,
+  observers or subscriptions
+- Keep state deterministic and reloadable. Correctness must never depend on ephemeral client state
+- Let mutations return only success or failure
+- Trigger side effects from data-change notifications instead of running them inside mutations
+- Use subscriptions (WebSockets, long polling, event streams) wherever supported
+- Prefer reactive, event-driven and data-driven designs over imperative chains where each step
+  invokes the next
+- Make work demand-driven with backpressure: fetch, read or compute only when the next stage can
+  accept it
+- Add a queue, buffer or cache only when the design explicitly justifies the purpose
+- Design data structures first and trace every main read and write through them. If a trace needs a
+  map or index, build it into the structure from the start (caches remain pluggable optimizations)
+- Make work idempotent at the stated granularity, verified against durable state
+- Derive external correlation IDs from durable positions (stored row ID or log offset)
+- Persist the target record before executing an action so crash recovery can replay from it
+- Never compute first and insert later. Never predict future IDs
 
 ## No hacks
 
-- Fix hazard through architecture, never by bolting on hack, band-aid, workaround or protective
-  check
-- Redesign shape to which such checks get added again and again
-- Fix anything, whether it comes from review or not, by preferring to delete, rewrite or refactor
-  code over bolting on more conditionals or catch guards
-- In place of added if check, try/catch, switch, error message or handling of more edge cases,
-  revamp architecture, rewrite code or delete problematic lines altogether, where that achieves
-  result same way
-- Less code means fewer lines, not less good code: files get smaller while getting better
+- Fix hazards structurally, never with hacks, band-aids, workarounds or defensive checks
+- Redesign any shape that keeps accumulating protective checks
+- Fix issues (from review or otherwise) by deleting, rewriting or refactoring instead of bolting on
+  conditionals or catch blocks
+- Instead of adding another `if`, `try`/`catch`, `switch`, error message or edge-case handler,
+  rework the architecture, rewrite the code or delete the problematic lines when that achieves the
+  same result
+- Less code means fewer lines, not lower quality: files should shrink while improving
 
 ## Limits
 
-- Never set limit yourself. Resources of machine and refusal from external system = only limits
-- Take machine, environment and setup as given. Never propose changing or bending them to fit code,
-  e.g. more memory, other disk, other mount or bigger machine
-- Where code runs into resources of machine, make code fit them: find where time and memory go,
-  reorder and parallelize work, use memory dynamically and adaptively, choose tunables at runtime
-  from what machine has. Never stop at machine being too small
-- Never order, queue or hold back approved work behind other work on which it does not depend, a
-  lock, a time of day or a core count set by yourself
-- Never add fixed or configurable cap, or shape capping count or rate below what hardware can
-  handle, e.g. single point through which every request passes one at a time, scan growing with
-  count or table that cannot grow
+- Never invent limits yourself. Machine resources and external system refusals are the only limits
+- Treat machine, environment and setup as fixed. Never suggest upgrading memory, disks, mounts or
+  hardware to fit code
+- When code hits machine limits, make code fit: profile time and memory, reorder and parallelize
+  work, size memory adaptively and derive tunables at runtime
+- Never serialize, queue or delay approved independent work behind unrelated work, locks, time of
+  day or self-imposed core caps
+- Never add fixed or configurable caps or bottlenecks below hardware capacity (single-file choke
+  points, scans growing with total count, fixed-size tables)
 
 ## Settled work and invariants
 
-- Never roll back settled migration, bring back retired pattern or reopen settled, approved work
-- Never force in requirement that does not fit architecture. Say why. Refactor structure until
-  requirement slots in
-- Never relax invariant for one change
+- Never roll back a settled migration, revive a retired pattern or reopen settled approved work
+- Never force a requirement that conflicts with the architecture. Explain why and refactor until it
+  fits cleanly
+- Never relax an invariant for a single change
 
 ## Scope and size
 
-- Build only what task needs. Remove what is unused, unasked for or overbuilt, in code, files,
-  assets and documents alike
-- Make what you build fit people using it. Kit, report or set of files made for people contains only
-  what a person can look through and choose from
-- Choose clean, sophisticated option at smallest size at which it's still clean. One-line filter
-  beats separate system adding nothing
+- Build only what the task requires. Delete unused, unasked or overbuilt code, files, assets and
+  docs
+- Match deliverables to human reviewers: kits, reports and file sets should contain only what a
+  person can realistically inspect and choose from
+- Pick the cleanest small solution (a one-line filter beats an unnecessary subsystem)
 - Never abstract prematurely
-- Ship change through every layer affected by it in same pass
-- Leave part not defined yet as empty stub until it is
-- In finished unit, never ship stub, placeholder text, skeleton page or link to destination that
-  does not exist yet
-- Never let later planned item put requirement on current work. At most it shows what current
-  architecture can leave room for
+- Ship changes across every affected layer in the same pass
+- Leave undefined parts as empty stubs until defined
+- Never ship stubs, placeholder text, skeleton pages or dead links in a finished unit
+- Never let future planned items impose requirements on current work beyond leaving room where easy
 
 ## A rejected draft
 
-- When user rejects shape of draft, i.e. design as a whole beyond label or color, stop
-  editing that draft
-- Draw next draft from user words, word for word, and from every rejection and approval so far
-- Quote on new draft each rejection next to choice made for it
-- Where choice goes against earlier rejection, write on draft that rejection and why it no
-  longer applies
-- Add no mechanism where call already in code does what change needs
+- When the user rejects the overall shape of a draft (beyond labels or colors), stop editing that
+  draft
+- Draw the next draft directly from verbatim user words plus every rejection and approval so far
+- Quote each prior rejection beside the choice made for it on the new draft
+- If a choice goes against an earlier rejection, note the rejection and why it no longer applies
+- Do not add a new mechanism when an existing call in the codebase already does the job
 
 ## Decisions
 
-- Trying design in scratch space is allowed, e.g. compiling module shape in throwaway worktree.
-  Never merge scratch work
-- Write down every architectural decision with checkable acceptance criteria, in commit message or
-  pull request for the change
+- Prototyping a design in scratch space (such as a throwaway worktree) is fine. Never merge scratch
+  work
+- Record every architectural decision with verifiable acceptance criteria in the commit message or
+  pull request
 
 ## Rules in other skills
 
-- Follow `workflow-skills:implement` for how change goes from user words to user review
+- Follow `workflow-skills:implement` for taking a change from user words to user review

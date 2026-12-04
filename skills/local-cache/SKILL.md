@@ -1,72 +1,70 @@
 ---
 name: local-cache
-description: Decide where to put file not meant for repository, what to remove once tasks are done, and what goes into project memories
+description: Decide where to put untracked files, what to clean up after tasks and what goes into project memories
 ---
 
-- Follow global user preferences about these directories wherever they differ from this file
+- Follow global user preferences for these directories wherever they override this file
 
 ## The directories
 
-- Use two ignored, untracked directories at project root for files not meant for the repository:
-  - `.cache/`, the project cache, for ephemeral files. Anything in it may be deleted at any time
-  - `.local/`, the local storage, for the few files kept on this machine for the long term
-- Use local storage of main checkout also while working in a worktree, by its absolute path.
-  `.local/` inside a worktree is inside project cache. Deleted with it
-- Write only into directory covered by ignore rules of project: `git check-ignore <directory>/`,
-  trailing slash included, prints it in checkout that owns directory
+- Use two ignored, untracked directories at the project root for files kept out of git:
+  - `.cache/`: project cache for ephemeral files safe to delete at any time
+  - `.local/`: local storage for the few files kept on this machine long term
+- When working in a worktree, use the `.local/` directory in the main checkout via absolute path. A
+  `.local/` inside a worktree lives inside `.cache/` and disappears with the worktree
+- Write only into directories matched by git ignore rules (`git check-ignore <directory>/` with
+  trailing slash prints the path in the owning checkout)
 - Never commit anything in either directory
-- Never write notes, plans, summaries or records of what user said or decided into either
-  directory. Record user words as `workflow-skills:implement` describes
+- Never write notes, plans, summaries or records of what the user said or decided into either
+  directory. Record user words per `workflow-skills:implement`
 
 ## What goes into the project cache
 
-- Put in project cache every file that is fine to lose at any time:
+- Put any file safe to lose at any time in `.cache/`:
   - temporary files and downloaded research material;
-  - drafts, e.g. pages drawn by `workflow-skills:visual-decisions`;
-  - private specs, under `.cache/specs/`;
-  - workflow scripts, and workflow worktrees under `.cache/worktrees/`;
-  - scratch files written by a writing stage, under `.cache/<agent-scope>/`, one directory per
-    agent. Writing stage that works inside a worktree puts them under the `.cache/` inside that
-    worktree;
-  - build outputs, and files written by tools, which they can write again, e.g. caches and exports
+  - drafts, such as pages drawn by `workflow-skills:visual-decisions`;
+  - private specs under `.cache/specs/`;
+  - workflow scripts and workflow worktrees under `.cache/worktrees/`;
+  - scratch files for a writing stage under `.cache/<agent-scope>/` (one directory per agent; inside
+    the worktree `.cache/` when running in a worktree);
+  - reproducible build outputs, tool caches and exports
 
 ## What goes into the local storage
 
-- Put file into local storage only when it is needed later and exists nowhere else, e.g. evidence,
-  image pasted by user, log or report. File that can be written again, build output, cache and copy
-  of file already contained in repository or another long-term place do not qualify
-- Delete file from local storage as soon as nothing needs it anymore
+- Put a file in `.local/` only when needed later and unavailable elsewhere (evidence, user-pasted
+  images, logs, reports). Reproducible outputs, caches and copies of tracked or archived files do
+  not qualify
+- Delete files from `.local/` as soon as nothing needs them anymore
 
 ## Cleaning up
 
-- Remove build artifacts not meant for user once no work needs them, e.g. build outputs, `result`
-  links, build directories in finished worktrees, test captures, scratch files written by you in
-  system temporary directory, entries of package and build caches that nothing refers to anymore
-- Keep everything made for user to see, use or keep, e.g. renders, screenshots, recordings, HTML
-  pages, and binaries and images asked for by user
+- Remove build artifacts not meant for the user once work finishes: build outputs, `result` links,
+  build directories in finished worktrees, test captures, scratch files in the system temp
+  directory and unreferenced package/build cache entries
+- Keep everything created for the user to inspect, use or keep: renders, screenshots, recordings,
+  HTML pages and requested binaries or images
 
 ## Project memories
 
-- Keep in project memories only setup facts, user preferences for this project and feedback from
-  user on this project, which apply to this machine alone
-- Write each user preference or feedback into memory with user words, quoted verbatim, and
-  date. Only addition: few words on what quote was said about. Never add summary or reading of
-  your own
-- Leave out of them: what project already contains, what belongs in its tracked documentation, what
-  a global rule or a skill already contains, violations or feedback not needed by next session
-- Never link global rule from memory
-- Put knowledge about project into the project, in fitting place
-- Keep nothing out of date in project memories
-- Delete memory that refers to something not understood by you. It was not written properly
+- Store in project memories only machine-local setup facts, project-specific user preferences and
+  user feedback on this project
+- Record every user preference or feedback with verbatim quoted user words and the date, plus at
+  most a few words naming the topic. Never add summaries or interpretations
+- Exclude anything already in the project, tracked docs, global rules or skills, plus one-off
+  violations or feedback not needed in future sessions
+- Never link global rules from memory
+- Put durable project knowledge into the project itself in the right place
+- Keep nothing stale in project memories
+- Delete any memory referencing something you cannot understand
 
 ## The system temporary directory
 
-- Never keep large file or anything needed later in system temporary directory. Treat whatever is
-  there as lost
+- Never store large files or anything needed later in the system temp directory. Treat everything
+  there as disposable
 
 ## Reading stages
 
-- Write nothing in reading stage, including copies of files and notes, in project cache, local
-  storage or anywhere else
-- Only exception: reading stage may write output of command that cannot be read directly to system
-  temporary directory
+- Write nothing in reading stages (copies, notes or scratch files) in `.cache/`, `.local/` or
+  anywhere else
+- Exception: a reading stage may write command output that cannot be read directly to the system
+  temp directory

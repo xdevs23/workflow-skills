@@ -1,30 +1,26 @@
 ---
 name: smearing
-description: Review change for one specific case written into general code, rules or documents
+description: Review a change for specific cases leaking into general code, rules or documents
 ---
 
-Review change for smearing only.
+Review the change for smearing only.
 
-- Report generic, base or utility unit that type-checks, downcasts, branches on or special-cases
-  concrete type passed to it, e.g. `isinstance`, `instanceof` or tag switch inside generic code
-- Report general code referring to one specific case by value: module or provider, route or screen,
-  configuration key, feature, customer or tenant, or domain word, e.g.
-  `if (route === '/invoices')` in shared list component
-- Report as CRITICAL module that defines closed set belonging to another concept, in any form, e.g.
-  `ROLES = ("user", "editor", "admin")` in module listing prices, also when module uses the
-  concept. Name module defining the concept as only place where set is defined, as rules on closed
-  sets in `workflow-skills:writing-code` require
-- Report general rule, skill or document referring to one specific language, tool or product, e.g.
-  rule meant for every language containing construct of one language, where that case belongs in
-  file or section dedicated to it
+- Report generic, base or utility units that type-check, downcast, branch on or special-case a
+  concrete type (such as `isinstance`, `instanceof` or tag switches in generic code)
+- Report general code referencing a specific case by value: module, provider, route, screen,
+  config key, feature, customer, tenant or domain term (such as `if (route === '/invoices')` in a
+  shared list component)
+- Report as `CRITICAL` any module defining a closed set belonging to another concept in any form
+  (such as `ROLES = ("user", "editor", "admin")` in a pricing module), even if the module uses that
+  concept. Point to the concept module as the sole definition per `workflow-skills:writing-code`
+- Report general rules, skills or docs referencing a single language, tool or product when that
+  detail belongs in a dedicated file or section
 - Report specific domain objects passed through layers meant to be type-agnostic
-- Report generic parameter that only ever gets one concrete type, where code silently depends on
-  fields or methods of that type
-- Report knowledge of one specific case spread across many general units instead of localized
-  behind the abstraction
-- Leave alone unit built to contain or wire specific case, e.g. registry entry, adapter,
-  composition root, configuration file, routing table or test. Report instead general unit that
-  depends on it
-- In every finding, name smeared case and general unit that should not refer to it
-- In every finding, say where knowledge belongs instead, e.g. in polymorphism, method on the type,
-  registry entry, proper interface, or module, file or section dedicated to the case
+- Report generic parameters used with only one concrete type while code implicitly relies on fields
+  or methods of that type
+- Report knowledge of one concrete case spread across general units instead of behind an abstraction
+- Ignore units built to wire specific cases (registry entries, adapters, composition roots, config
+  files, routing tables, tests). Report general units that depend on them instead
+- Identify both the smeared case and the general unit in every finding
+- Specify where the knowledge belongs instead: polymorphism, a method on the type, a registry
+  entry, an interface or a dedicated module, file or section

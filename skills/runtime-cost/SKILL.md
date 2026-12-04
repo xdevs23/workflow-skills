@@ -1,21 +1,19 @@
 ---
 name: runtime-cost
-description: Review change for added work that grows with data on paths run once per call, per item or per row
+description: Review a change for added work that scales with data on per-call, per-item or per-row paths
 ---
 
-Review change for runtime cost only: how work added or moved by change grows with data on paths
-that run it.
+Review the change for runtime cost only: how work added or moved by the change scales with data on
+the paths that execute it.
 
-- Follow every loop, scan, query, remote call or repeated computation added or moved by change up
-  through code calling it to entry points that run it, e.g. request handler, request loading page
-  or list, each tick of worker, or startup
-- At each entry point, state how cost grows: once per call, once per item or once per row, and with
-  which collection
-- Report walk over whole collection inside call made once per item or once per row on such path
-- Report query or remote call inside loop, where one call for whole set would do same work
-- Report work repeated on every call where one pass, or one result stored for duration of call,
-  would do it once
-- Report cost growing with unbounded data on path that runs often
-- In every finding, name entry point and chain of calls from it
-- In every finding, state growth, e.g. number of attachments times length of history for each
-  rendered page, and change that would do the work once instead
+- Trace every added or moved loop, scan, query, remote call or repeated computation up through
+  callers to entry points (request handlers, page or list loads, worker ticks, startup)
+- At each entry point, state how cost grows (once per call, per item or per row) and with which
+  collection
+- Report full-collection scans inside per-item or per-row calls on those paths
+- Report queries or remote calls inside loops when a single batched call can do the same work
+- Report work repeated on every call when one pass or a call-scoped cache would compute it once
+- Report cost scaling with unbounded data on frequent paths
+- Identify the entry point and call chain in every finding
+- State the scaling factor (such as attachments times history length per rendered page) and the
+  change needed to compute it once

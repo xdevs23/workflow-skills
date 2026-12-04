@@ -1,94 +1,82 @@
 ---
 name: web-design
-description: Design of web page, its layout, header, navigation and scenes
+description: Design web pages: layout, headers, navigation and visual scenes
 ---
 
 ## Choices
 
-- Shape layout of web page itself from idea of page. Layout that fits any other subject unchanged
+- Derive the page layout from the page concept itself. A layout that fits any subject unchanged
   looks generic
-- Shape navigation and page header of web page from idea of page too
-- Keep navigation recognizable as navigation at first glance. Name each place it leads to in
-  words, so reader knows target before pressing
-- Never build page on stock frame: wordmark top left, links and button top right, large headline
-  with button under it, then row of sections
-- Choose placement and shape of header, navigation, actions and every other part from topic and
-  use case of page. Never take them from habit or from other pages
-- Never reach for part used by habit on every page, e.g. wavy edge between sections or expandable
-  questions at end. Take form of each part from idea of page
+- Shape navigation and headers from the page concept too
+- Keep navigation immediately recognizable and label every destination in clear words
+- Never use the stock template (top-left wordmark, top-right links/button, big headline + button,
+  then stacked rows)
+- Pick placement and form of headers, navigation, actions and sections from the topic and use case,
+  never habit
+- Never drop in stock habits (wavy section dividers, boilerplate bottom accordions); derive every
+  part from the page concept
 
 ## Scenes
 
-- Make page extravagant. Let one bold idea fill first screen and come back down page, rendered
-  with light, material and depth or composed boldly in colour and shape. Timid flat drawing,
-  diagram or plain copy of everyday object = tame page
-- Render subject in 3D where it is thing of real world or object to handle and audience enjoys
-  seeing it. On page with abstract subject, keep 3D small: one object beside text of first screen,
-  at most small objects above headings of sections
-- Render material named by page so that it reads as that material at first glance. Choose other
-  kind of visual where render falls short of that
-- Build motif from material of subject itself
-- Give each screen height one idea, with large empty areas. Keep first screens almost empty. Let
-  detail, lists, forms and tables come later down page
-- Build first screen around one bold idea made from motif of page: scene or object. Never let
-  text carry first screen as picture. Never put sentence under main headline. Put its fact into
-  section further down
-- Never write headline for first screen only to have text there. Where page has brand name, set
-  brand name there, in treatment taken from idea of page, at size that eye reads as one word.
-  Otherwise leave headline out
-- Keep text of first screen moderate in size, brand name included. Never let text, or picture
-  built around text, span whole width of window
-- Put each line of text in part whose subject it states. Never place line beside first screen
-  where it relates to nothing around it
-- Never stack headline, sentence and button in one column
-- Pick at most one or two of these, only where idea of page calls for them. Leave out the rest:
-  - one protagonist taken from subject travelling through sections of page, so scroll reads as one
-    journey, each screen height entering next scene as camera moving into it
-  - picture breaking out of frame drawn around it
-  - fine measuring marks over scene: hairline grid, crosshairs, thin frame around title
-  - collection of items shown as objects set in space for reader to pick up
-- Run key scenes edge to edge. Keep reading text in narrow column beside visual
-- Keep links, panels and forms off 3D scene. Give each place of its own beside or below scene
-- Make page read as one whole: one palette, one style of drawing, one set of faces in every
-  section
-- Give every section composition of its own. Change lightness or surface between sections,
-  within palette of page, with shaped or hard edge, never by slight change of tint
-- Never draw section edge as large rounded corner with coloured line along it
-- Keep edge between sections smooth. Never draw it with sharp points or steps
-- Leave section out where content does not need one. Let two neighbouring colours blend smoothly
-  where hard edge is not needed
-- Keep clear gap between shaped section edge and content next to it
-- Give last section full viewport height when it fills most of viewport and contrasts strongly
-  with section before
-- Give each edge between sections shape of its own. Never repeat one edge shape down page
-- Let some parts span two or three sections: object, picture or shape that crosses edge between
-  sections and ties them together. Never let page read as stack of separate bands
-- Let one shape taken from subject run through containers of page
-- Never leave screen height of one flat colour with few small parts on it. Break it with visual,
-  layered structure or change of surface
-- Set content on surface of page. Leave out bordered cards, panels and boxed tables except for one
-  object that has to stand off page and for interactive object with its controls
-- Put interactive object with its labels and its controls into one card set off from both sides.
-  Never let label float between object and panel next to it. Size object to fit beside its panel
-  within one screen height
-- Give large surfaces texture where it carries idea
-- Let next part peek in at bottom edge of viewport, so page asks to be scrolled
-- Place wordmark, links and main action where idea of page puts them
-- End every web page with footer: imprint, privacy policy, contact and other facts required by law
-  of country where page is published
+- Make pages bold and distinctive: carry one strong visual idea across the first screen and down
+  the page using light, material, depth or bold color and form instead of timid flat diagrams
+- Render concrete physical subjects in 3D when helpful. Keep 3D subtle on abstract topics (one
+  object beside hero text or small accents above headings)
+- Render named materials convincingly at first glance, or choose another visual style if the render
+  falls short
+- Build visual motifs from the subject material itself
+- Give each viewport height one idea with generous whitespace. Keep opening screens sparse; put
+  details, lists, forms and tables lower down
+- Build the opening screen around one bold scene or object, never text pretending to be a visual.
+  Omit subheadlines under the main headline; place those facts further down
+- Never invent an opening headline just to fill space. Show a styled brand name at one-word scan
+  size if applicable; otherwise omit the headline
+- Keep opening text (including brand names) moderate in size; never stretch text or text-based
+  graphics across the full viewport width
+- Place every text line inside the section it belongs to, never orphaned beside the opening visual
+- Never stack headline, sentence and button in one vertical column
+- Pick at most one or two of these devices when the concept calls for them:
+  - one subject protagonist moving across scroll scenes like a continuous camera path
+  - imagery breaking out of frame bounds
+  - crisp measurement marks (hairline grid, crosshairs, thin title frame)
+  - physical objects arranged in space for the reader to inspect
+- Run key scenes edge to edge with body copy in a narrow adjacent column
+- Keep links, panels and forms off 3D scenes in dedicated space beside or below
+- Keep one cohesive palette, illustration style and font family across the whole page
+- Give each section a distinct composition separated by clear lightness or surface shifts with
+  shaped or crisp edges, never faint tint shifts
+- Never draw section dividers as oversized rounded corners with colored strokes
+- Keep section edges smooth without sharp jagged steps
+- Skip hard section breaks when content does not need them and let neighboring tones blend smoothly
+- Leave clear breathing room between shaped section edges and adjacent content
+- Give the final section full viewport height when it fills most of the screen and contrasts sharply
+  with the section above
+- Vary shaped section edges down the page instead of repeating one silhouette
+- Bridge sections with overlapping objects, visuals or shapes so the page reads as one whole rather
+  than stacked bands
+- Echo one subject-derived container shape across the page
+- Never leave a full screen of flat color with scattered tiny elements; break it up with visuals,
+  layers or surface shifts
+- Place content directly on the page surface; omit bordered cards, panels and boxed tables except
+  for one elevated object or an interactive object paired with controls
+- Group an interactive object with labels and controls in one unified card sized to fit one screen
+  height without floating labels in between
+- Add texture to large surfaces when it supports the concept
+- Let the next section peek into the bottom of the viewport to invite scrolling
+- Place wordmark, links and primary action where the concept puts them
+- Close every web page with a footer covering legal requirements (imprint, privacy policy, contact)
 
 ## Text
 
-- Put conditions, payment, delivery, cancellation and house rules into FAQ or terms. Never on
-  front page
-- Give price through tool of few questions or choices that shows price of reader's case. Never
-  as large table of every price
-- Show each fact once on page. Never repeat in table what tool beside it already shows. Give freed
-  section to fact reader wants, e.g. experience or story of business
-- Name offer of page by what reader gets, in words of this page. Never by generic noun of trade
-  carried over from other pages
+- Move conditions, payment, delivery, cancellation and house rules to an FAQ or terms page, never
+  the front page
+- Present pricing through a compact interactive estimator matching the reader scenario instead of a
+  giant price table
+- Show each fact once; never duplicate estimator results in an adjacent table. Use freed space for
+  story or credentials
+- Name the offer by what the reader gets in page-specific words, never generic trade nouns
 
 ## Rules in other skills
 
-- Follow `workflow-skills:copywriting` for marketing page, where reader decides whether to use
+- Follow `workflow-skills:copywriting` on marketing pages where readers decide whether to use the
   product
