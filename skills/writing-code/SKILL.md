@@ -175,9 +175,27 @@ description: Write or change code in any language, including types, comments, na
   computing it from another chosen value or relying on a framework/tool default (such as a test
   runner timeout)
 - Replace timeouts with the event or state they wait for
-- Write a constant only for a product choice, an unchanging truth (such as a mathematical constant)
-  or an external system limit accepted per `workflow-skills:working-with-outside-systems`. Note the
-  decision or definition beside the constant
+- Write a constant only for a product choice, a universal fact that the program cannot read from any
+  source (such as standard gravity in a game that simulates Earth) or an external system limit
+  accepted per `workflow-skills:working-with-outside-systems`. Note the decision or definition
+  beside the constant
+- Count only decisions about the product itself as product choices, never technical or engineering
+  choices. Product choices are values chosen for the use case (gravity in a game world, the height
+  of every house in a game), colors and branding, nesting depth of product items and storage per
+  billing plan
+- Prefer leaving products unlimited. Never cap what users build or enter when the product works
+  without the cap (such as a build height in an open world)
+- Derive even a known fact from the running system when the context changes it (such as gravity
+  measured by device sensors)
+- Never write a value as a literal when the language, standard library or a dependency defines it
+  (such as `i32::MAX` or milliseconds per second). Read calendar facts (day length, daylight saving
+  time, leap seconds) from a time library
+- Take a value at build time only from the exact target it runs on (such as headers of the kernel a
+  module is built for) or from an external source locked to a revision that the program uses only as
+  input to program logic (such as keyboard layout data). Derive at runtime every value that must be
+  right on a machine the build did not target
+- When a value is not available from any runtime source, find it by probing and narrowing down from
+  failed attempts, or attempt the operation and return the system refusal as the error
 - Read externally specified facts (such as protocol status codes) from an authoritative source
   (published spec data or generated library). If unavailable, copy the fact with a link to the spec
   section and the date checked

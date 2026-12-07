@@ -141,6 +141,10 @@ description: Design the structure of a change or system: modules, layers, interf
   hardware to fit code
 - When code hits machine limits, make code fit: profile time and memory, reorder and parallelize
   work, size memory adaptively and derive tunables at runtime
+- Detect memory and other capacity at runtime and watch usage and pressure continuously
+- Derive the safety margin from observed usage and growth rate, never from a fixed reserve
+- Under pressure, evict caches, shrink working sets, make consumers wait or move data to slower
+  storage. Never let the program run out of memory
 - Never serialize, queue or delay approved independent work behind unrelated work, locks, time of
   day or self-imposed core caps
 - Never add fixed or configurable caps or bottlenecks below hardware capacity (single-file choke
