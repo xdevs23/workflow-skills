@@ -55,6 +55,8 @@ description: Implement a code change, from first talk with the user until the us
   - builds, checks and a real-path run of the changed behavior pass on what merged there, as
     `workflow-skills:verifying-work` describes
   - unpushed commits form logical units, as `workflow-skills:logical-units` describes
+  - a review of the final diff, run as `workflow-skills:review-pass` describes, finds nothing left
+    to fix
 
 ## User review
 
