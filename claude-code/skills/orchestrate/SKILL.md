@@ -32,12 +32,9 @@ description: Hand implementation work to `workflow-skills:lead` and supervise le
 
 - Start a `workflow-skills:lead` in the background with the Agent tool to draft or build a unit
 - Keep 3 to 5 leads running at once as a sweet spot, not a hard limit. Start more only for work the
-  user actively pushes. Too many leads flood the session with notifications and slow everything down
-- Hand off the next highest-priority unit that does not conflict with running leads (such as editing
-  the same files). High priority covers goals, `TODO.md` entries and direct user tasks. Low
-  priority covers lower-priority goals
-- Hand off self-initiated fixes (older defects or time sinks) as side tasks beside high-priority
-  work only when workload allows
+  user actively pushes
+- Decide when to start another lead and which unit it gets as `workflow-skills:parallel-work`
+  describes
 - Assign each unit to one lead and each lead to one unit. Sub-units inside a unit belong to the
   lead for that unit
 - Never assign a new unit to an existing lead, even an idle lead in the same repository. Start a

@@ -17,3 +17,4 @@ description: Verify that a change works by running the real path and accurately 
 
 - Follow `workflow-skills:visual-verification` to prove UI changes with screenshots
 - Follow `workflow-skills:local-cache` for scratch file locations
+- Decide how many builds and tests to start at once as `workflow-skills:machine-resources` describes

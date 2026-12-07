@@ -13,6 +13,10 @@ description: Find and fix the cause of a bug, failing build, check, test or runt
   are a code defect, not a machine, disk or setup problem
 - When code runs into machine or setup limits, make the code fit them per the `Limits` section of
   `workflow-skills:designing-architecture`
+- When a build, test or tool runs out of memory, find what used the memory
+- Never respond to running out of memory by running less work
+- Consider tools that need less memory, such as a different compiler setting or linker, in addition
+  to making the code that used the memory fit
 - Work out how the failing part should be designed cleanly: which phase or component does the work,
   what stays in memory and what is written for later
 - When the clean design differs from existing code, rewrite or restructure the part instead of

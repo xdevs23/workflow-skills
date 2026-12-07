@@ -39,6 +39,8 @@ description: Implement a code change, from first talk with the user until the us
 - Describe work handed to an agent by the underlying goal or rule (such as "a value sent by the
   server and unknown to this build becomes an explicit unknown value where it arrives"). Never
   describe it as a check to make pass (such as "make the lint pass")
+- Decide when to start agents and workflows and which work each one gets as
+  `workflow-skills:parallel-work` describes
 - Never give an agent a numeric or other cap on change size
 - Write product text as `workflow-skills:running-copy-phase` describes
 - Prior art is not a reason to reject a review finding
