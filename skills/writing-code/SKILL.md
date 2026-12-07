@@ -104,9 +104,9 @@ description: Write or change code in any language, including types, comments, na
 - Put new code in new files and edit as few shared files as possible
 - Give each concern a dedicated file and each subsystem or variation a dedicated module under the
   concept it plugs into, as `workflow-skills:designing-architecture` describes
-- Let modules self-register from a dedicated file (via annotation, manifest or directory
-  convention) so registries find them without edits. Only add a single registration line to a shared
-  file when the framework does not support discovery
+- Let modules self-register from a dedicated file through the registration mechanism of the
+  project, as `workflow-skills:designing-architecture` describes. Never add a registration line to
+  shared code
 - Never edit lines in a shared file that another sibling module would also edit. Put that change in
   the module file instead
 - Improve shared code outside the lines of your change in a separate unit, as

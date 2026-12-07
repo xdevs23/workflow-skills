@@ -40,6 +40,30 @@ description: Design the structure of a change or system: modules, layers, interf
 - Separate input adapters, output adapters, core logic and UI from renderers into distinct modules
   and layers
 
+## Modules that plug in
+
+- Give each project one registration mechanism and register every module through it
+- Generate the registry at build time from declarative files (such as package manifests). Never
+  write code that lists implementations
+- Where the build system does not discover modules, build a generator for the registry once
+  instead of adding a hand-written registration line
+- Make deleting the line for an implementation in the declarative file the only edit needed to
+  remove that implementation. The build must still pass after that deletion
+- Give each layer a small registry for the few modules in that layer and let the layer pass work to
+  them. Never put every module of the project into one registry
+- Compile every implementation in. Let each implementation check at runtime whether it can run on
+  the machine (such as by PCI vendor ID, CPU feature, loaded kernel module or supported syscall)
+  and let the layer use the implementations that can run
+- Leave the selection mechanism (such as ranks or probes) to the project
+- Group implementations by family: one package per family (such as one crate for RDNA and one for
+  GCN) with one module per generation or chip inside
+- Never let sibling implementations reference each other
+- Choose the layers and the order in which they stack for each project from what the project does
+- Turn each architecture rule of the project into a check that fails the build, such as:
+  - a core package depending on an implementation package, directly or through other packages;
+  - an implementation package without a registration;
+  - a package below the top of the stack depending on an implementation package
+
 ## Separation and ownership
 
 - Keep data, logic and presentation in separate layers

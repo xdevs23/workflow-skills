@@ -6,8 +6,9 @@ description: Write or change Rust code
 - Use Rust idioms: iterators, pattern matching, `Result` and `Option` combinators and trait
   implementations
 - Define capabilities as traits in a platform-neutral definitions crate
-- Register each capability implementation once at startup in a type-keyed runtime store and fetch
-  it by trait
+- Give each implementation crate a `register` function. Let a build script generate the calls to
+  every `register` function from the Cargo dependencies of the composing crate
+- Give each layer a type-keyed store for the implementations in that layer and fetch them by trait
 - Implement late initialization as a set-once container where readers wait until the producer sets a
   value, split into consumer and producer handles (`Deferred` and `DeferredHandle`)
 - Pass data between subsystems over rendezvous channels instead of shared mutable state
@@ -20,7 +21,8 @@ description: Write or change Rust code
   constructor filled after startup via a late-initialization container. Pass all other
   collaborators in
 - Restore state that must reset on exit inside a `Drop` implementation
-- Select platform implementations once at module declaration with `#[cfg_attr(..., path = ...)]`
+- Use `#[cfg_attr(..., path = ...)]` at module declaration only to select implementations that
+  cannot build for the target (such as Wayland code on AOSP). Select hardware variants at runtime
 - Keep platform modules private
 - Construct platform types through crate free functions returning `impl Trait` so adding a platform
   edits only that crate
