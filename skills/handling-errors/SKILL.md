@@ -12,6 +12,8 @@ description: Define system behavior on operation failure: returned errors, retri
   the next step and user message
 - Pass failures across language or process boundaries as data, never as panics or exceptions
   unwinding across the boundary
+- Tear down a peer, child process or remote resource only on a lifecycle or fatal signal (process
+  exit, closed transport, dropped handle or invalid protocol stream), never because it is slow
 - Show an error to a person or agent only when the system cannot recover automatically and human
   action is needed (the viewer, someone they can reach or developers). Otherwise let the system
   recover by retrying temporary failures or continuing without the failed part

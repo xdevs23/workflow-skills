@@ -17,10 +17,18 @@ description: Design the structure of a change or system: modules, layers, interf
   out of generic code
 - Design and name each platform concept independently of the first consumer. Plug consumers in as
   subsystems under that concept
+- Unify parallel mechanisms into one simpler general primitive when they differ only in input
+  source, cadence or scope
+- Prefer one general rule on the shared model over a separate per-feature rule table
+- Express narrow cases as values of one general type with an unrestricted default (such as an empty
+  filter or an omitted limit) instead of separate modes, redundant mode enum variants or paired
+  controls (such as a toggle beside a filter)
 - Never pass data across a layer boundary unchanged. Convert incoming data into typed fields
   defined by the receiving layer without leaking details from the other layer. Convert back on
   return
 - Map every field from the other layer or drop unused fields explicitly
+- Send metadata describing the representation (such as format, encoding or units) explicitly across
+  process or network boundaries instead of assuming an implicit default
 - Inject collaborators instead of fetching them from a global registry
 - Give each value source and dependency builder one dedicated unit so changing a source edits only
   that unit and the composition root
@@ -84,6 +92,8 @@ description: Design the structure of a change or system: modules, layers, interf
   keeping I/O at the edges
 - Let each entity own state and lifecycle. Avoid god objects, bags of loose state and global
   mutable state behind locks
+- Enforce containment at an enclosing boundary without implicitly altering a resource created by an
+  inner component; leave internal format, scale or layout to the component that creates it
 - Prefer asking another entity through a contract over reading stored state directly
 - Keep task-shared state inside one task and communicate with it via messages
 - Never let a shared component (web server, database, message bus) wait for or depend on consumer
@@ -129,7 +139,9 @@ description: Design the structure of a change or system: modules, layers, interf
 
 ## No hacks
 
-- Fix hazards structurally, never with hacks, band-aids, workarounds or defensive checks
+- Fix hazards structurally, never with hacks, band-aids, workarounds, defensive checks or
+  compensating transforms; rely on existing structural guarantees (such as type rules) instead of
+  re-checking them at runtime
 - Redesign any shape that keeps accumulating protective checks
 - Fix issues (from review or otherwise) by deleting, rewriting or refactoring instead of bolting on
   conditionals or catch blocks
@@ -140,15 +152,20 @@ description: Design the structure of a change or system: modules, layers, interf
 
 ## Limits
 
-- Never invent limits yourself. Machine resources and external system refusals are the only limits
+- Never invent limits, quotas, throttling or quality degradation yourself. Machine resources and
+  operating system or external refusals are the only limits unless user words ask for a product
+  limit
 - Treat machine, environment and setup as fixed. Never suggest upgrading memory, disks, mounts or
   hardware to fit code
-- When code hits machine limits, make code fit: profile time and memory, reorder and parallelize
-  work, size memory adaptively and derive tunables at runtime
-- Detect memory and other capacity at runtime and watch usage and pressure continuously
-- Derive the safety margin from observed usage and growth rate, never from a fixed reserve
-- Under pressure, evict caches, shrink working sets, make consumers wait or move data to slower
-  storage. Never let the program run out of memory
+- Make code fit when it hits machine limits: profile time and memory, reorder and parallelize work,
+  size memory adaptively and derive tunables at runtime
+- Detect memory and other capacity at runtime whenever code sizes pools, buffers, threads or
+  working sets
+- Watch memory usage and pressure continuously in workloads that maintain caches or growing working
+  sets
+- Evict caches, shrink working sets, make consumers wait or move data to slower storage under
+  pressure in those workloads so the program does not run out of memory
+- Derive any safety margin from observed usage and growth rate, never from a fixed reserve
 - Never serialize, queue or delay approved independent work behind unrelated work, locks, time of
   day or self-imposed core caps
 - Never add fixed or configurable caps or bottlenecks below hardware capacity (single-file choke
@@ -168,11 +185,13 @@ description: Design the structure of a change or system: modules, layers, interf
 - Match deliverables to human reviewers: kits, reports and file sets should contain only what a
   person can realistically inspect and choose from
 - Pick the cleanest small solution (a one-line filter beats an unnecessary subsystem)
-- Never abstract prematurely
+- Never add speculative abstractions (hooks, generics or configuration options built for
+  hypothetical callers)
 - Ship changes across every affected layer in the same pass
 - Leave undefined parts as empty stubs until defined
 - Never ship stubs, placeholder text, skeleton pages or dead links in a finished unit
-- Never let future planned items impose requirements on current work beyond leaving room where easy
+- Never add code or requirements to the current change for future planned items beyond choosing a
+  simpler general primitive that already shrinks it
 
 ## A rejected draft
 

@@ -23,4 +23,6 @@ it.
   call whose flags control the result shape), even with one caller
 - Report wrong boundaries drawn where they create friction instead of where the domain divides
 - Report missing abstractions: repeated shapes that need a name
-- State in every finding whether the fix is to add, remove or move the abstraction
+- Report parallel mechanisms or per-feature rule tables where one simpler general mechanism on the
+  existing model handles the same cases with less code
+- State in every finding whether the fix is to add, remove, unify or move the abstraction

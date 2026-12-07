@@ -19,6 +19,9 @@ description: Implement a code change, from first talk with the user until the us
   from finished entries and cleared goals, never as user words or requests on the current unit
 - User words outrank an approved draft wherever they disagree. Approving a draft approves the
   overall shape, never every individual detail
+- Verify prior agent notes, unapproved drafts and earlier autonomous choices against user words
+  before building on them, keeping only choices required by rules, project facts or engineering
+  judgment
 - Never write down what the user said or decided in your own words in any file (skip notes,
   summaries and paraphrases)
 
