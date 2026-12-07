@@ -59,10 +59,14 @@ description: Design the structure of a change or system: modules, layers, interf
   GCN) with one module per generation or chip inside
 - Never let sibling implementations reference each other
 - Choose the layers and the order in which they stack for each project from what the project does
-- Turn each architecture rule of the project into a check that fails the build, such as:
+- Add a check that fails the build only for a rule that a small tool can verify without judgment,
+  such as:
   - a core package depending on an implementation package, directly or through other packages;
   - an implementation package without a registration;
   - a package below the top of the stack depending on an implementation package
+- Leave every rule that needs judgment to review with the review lens for that rule
+- Build checks, test harnesses and dependencies for checks only as a separate unit of work that the
+  user approved. Propose that unit to the user for a project that lacks a check
 
 ## Separation and ownership
 

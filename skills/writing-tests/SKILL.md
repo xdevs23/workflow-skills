@@ -27,11 +27,14 @@ description: Write, change or delete tests, test doubles and fixtures
   Never let production code depend on them
 - Treat a function as a defect when tests call it and it is unreachable from production entry
   points. Delete it and test through the production path instead
-- Give every project a static reachability check that follows calls from production entry points
-  (programs and public APIs) through the compiled code or syntax tree. Make it fail for every
-  function that is reachable only from tests
+- Treat a static reachability check as required in every project. The check follows calls from
+  production entry points (programs and public APIs) through the compiled code or syntax tree and
+  fails for every function that is reachable only from tests
+- Run the static reachability check on every change in a project that has one
 - Run the application through real use cases with runtime coverage. Review the functions that a
   run does not execute. Do not fail the run for them
+- Propose a missing reachability check or missing runtime coverage to the user as a separate unit of
+  work, as `workflow-skills:designing-architecture` describes for checks
 - Keep failure injection only in non-shipping artifacts and route it through real error handling
 - Run tests and probes on synthetic fixtures in throwaway locations, never on real user data or
   real data stores

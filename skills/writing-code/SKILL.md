@@ -37,8 +37,10 @@ description: Write or change code in any language, including types, comments, na
   Call that function everywhere that result is needed, even with one caller
 - Treat files past about 500 lines as candidates for splitting
 - Make implementation types internal or private. Expose only what consumers call
-- Make imports of module internals from outside fail the build (tests inside the module are allowed).
-  Add an import-boundary check if the language cannot hide internals
+- Make imports of module internals from outside fail the build through the visibility rules of the
+  language (tests inside the module are allowed). Where the language cannot hide internals, propose an
+  import-boundary check as a separate unit of work, as `workflow-skills:designing-architecture`
+  describes for checks
 - Name arguments in calls that pass several values of the same type
 - Document the caller contract on unsafe and foreign-interface functions
 - Make code pass the formatter and linter configuration of the target tree or upstream project,
@@ -82,7 +84,8 @@ description: Write or change code in any language, including types, comments, na
   how new pieces behave
 - Never add a carve-out where an existing path already covers the case
 - Keep one source of truth for each list of items and derive every other list from it. If a list
-  cannot be derived, make the build fail when lists disagree
+  cannot be derived, propose, as a separate unit of work, a check that fails the build when the lists
+  disagree
 - Keep branches small and few. Replace growing conditionals with indirection, abstraction or a
   structure that makes the case impossible instead of handled
 - Never write a hand-rolled parser for an established format

@@ -14,7 +14,7 @@ defined once.
 - Report the same truth derived or stored twice
 - Report copied logic that should be shared
 - Report a list of items maintained by hand in a second place. Fix by deriving it from the primary
-  list, or add a build check that fails when the two lists disagree
+  list
 - Scope review to the change and code affected by it. Skip previously merged work
 - Leave separate code paths alone when they encode genuinely different decisions
 - Cite both locations in every finding and specify which one should become the single path
