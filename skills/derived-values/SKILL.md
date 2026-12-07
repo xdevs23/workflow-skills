@@ -15,6 +15,7 @@ Review the change for hardcoded values only.
   as `PATH_MAX` from headers on the build machine)
 - Report constants copied from a measurement on one machine
 - Report fixed safety margins and reserves of memory or other capacity
+- Report technical values (sizes, limits, intervals) presented as product choices
 - Accept product choices, universal facts that the program cannot read from any source and external
   limits accepted per `workflow-skills:working-with-outside-systems`. `workflow-skills:writing-code`
   defines all three

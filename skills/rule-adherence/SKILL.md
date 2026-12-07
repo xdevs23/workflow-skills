@@ -8,6 +8,16 @@ producing the forbidden result anyway.
 
 - Judge every assigned rule and project instruction by purpose. Report every place that defeats
   that purpose
+- Report wrappers that have the requested name but run a rejected design
+- Report renames presented as redesigns
+- Report coupling moved into shared core or runtime code instead of removed
+- Report errors flattened to strings inside typed errors
+- Report wildcard re-exports of internal types
+- Report hand-written replacements for an established library (such as a parser for an established
+  format). Specify adding the library per `workflow-skills:changing-the-build` or reporting to the
+  user that it is missing
+- Report files or mounts placed to evade a path rule (such as `/dev/shm` to evade a ban on `/tmp`)
+- Report edits that loosen rule files, hooks, allowlists or check scripts
 - Report forbidden forms hidden from checks, such as casts inside helpers, JSON round-trips
   returning untyped values or type parameters used as unchecked casts
 - Report widened types that stop rejecting invalid values: enum fields turned into plain strings,

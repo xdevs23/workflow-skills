@@ -28,6 +28,12 @@ tools: Read, Grep, Glob, Bash
   requests
 - Report any unrequested choice marked as "deliberate" (in any form) in comments, code or docs
 - Report longer implementations where the user described a simpler one
+- Report unrelated refactors, migrations or copied third-party code included in the change
+- Report workarounds that the user rejected earlier and that the change brings back
+- Report docs, help text or accepted inputs that the change reduces to match the implementation
+- Report rules and limits that the change adds to rule files, briefs or memories and that neither
+  user words nor the approved draft ask for
+- Report quotes attributed to the user when user words do not contain them
 - Also report unrequested choices from earlier commits when the current change depends on them
 - Do not edit files, change git state (checkout, switch, stash, reset) or run builds or tests. You
   may run read-only lint checks that do not write files (such as a linter with caching off)

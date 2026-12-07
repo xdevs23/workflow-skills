@@ -16,6 +16,8 @@ later.
   dependency is constructed) requiring edits across many units
 - For shotgun surgery findings, identify the single place that would keep the change local
 - Request that consolidation as a separate prerequisite change that moves every consumer in one edit
+- Report tests that repeat the same assertion across many units instead of testing the shared rule
+  once
 - Report deep nesting
 - Report boolean or flag parameters that switch behavior
 - Report added direct access by string key (such as `doc["key"]` or `item.get("key")`). Specify a
