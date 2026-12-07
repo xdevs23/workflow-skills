@@ -1,5 +1,5 @@
 ---
-name: rule-bypass
+name: rule-adherence
 description: Review a change for workarounds that evade a rule or check
 ---
 

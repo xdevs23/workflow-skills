@@ -1,5 +1,5 @@
 ---
-name: smearing
+name: generality
 description: Review a change for specific cases leaking into general code, rules or documents
 ---
 

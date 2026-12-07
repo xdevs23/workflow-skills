@@ -1,5 +1,5 @@
 ---
-name: code-smell
+name: changeability
 description: Review a change for code smells
 ---
 

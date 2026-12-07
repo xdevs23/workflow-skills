@@ -1,5 +1,5 @@
 ---
-name: domain-leakage
+name: domain-isolation
 description: Review a change for leaks between domain core and infrastructure
 ---
 

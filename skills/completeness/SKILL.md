@@ -1,5 +1,5 @@
 ---
-name: missing-gaps
+name: completeness
 description: Review a change for omissions in the code
 ---
 
