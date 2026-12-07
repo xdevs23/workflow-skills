@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "workflow-skills",
   "displayName": "Workflow Skills",
-  "version": "0.162.0",
+  "version": "0.163.0",
   "description": "Engineering, design and copywriting rules for agents: code style, architecture, screen design, drafts, reviews, commit messages and pull requests",
   "author": {
     "name": "xdevs23",

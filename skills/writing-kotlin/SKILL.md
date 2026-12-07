@@ -86,6 +86,12 @@ description: Write or change Kotlin code
 - Never delegate to a property on a replaceable object (`by obj::prop` binds the object once at
   initialization)
 - Override `hashCode` to match whenever a type overrides `equals`, ensuring neither throws
+- Never use `@Suppress("DEPRECATION")` or `@file:Suppress("DEPRECATION")` (strictly forbidden
+  except under an explicit user bypass per `workflow-skills:writing-code`)
+- Never hide a deprecated call behind `@Deprecated`, reflection or a Java wrapper
+- Apply the warning and warnings-as-errors rules in `workflow-skills:writing-code` to every Kotlin
+  suppression form (such as `@Suppress`, `@file:Suppress`, `//noinspection`,
+  `suppressWarnings = true`, `allWarningsAsErrors = false` and `-nowarn`)
 
 ## Rules in other skills
 

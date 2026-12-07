@@ -12,6 +12,10 @@ description: Change how a project builds, configures or releases artifacts
 - Expose nothing for debugging in release builds. Let build configuration select the build kind
   instead of editing a constant in source
 - Put only generator output into generated artifacts, never diagnostics
+- Apply the warning and warnings-as-errors rules in `workflow-skills:writing-code` to every build
+  and lint configuration (such as removing or overriding `-Werror`, adding warning-disabling flags,
+  setting `warningsAsErrors = false` or `abortOnError = false`, raising warning limits or adding
+  lint baselines)
 - Before adding a dependency, picking a version or writing against an API: check the current
   release and docs online, check for known compromises and record the check with date
 - Never download files (assets, fonts, files from other repos) into the repository. Add them as

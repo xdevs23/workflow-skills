@@ -18,7 +18,8 @@ description: Write or change code in any language, including types, comments, na
   - an unavoidable comment, such as a link to a source of fact or why an external limit was accepted;
   - a safety comment, such as `// SAFETY:` in Rust;
   - an SPDX line or other legal notice
-- Leave comments written by another contributor untouched on lines you do not edit
+- Leave comments written by another contributor untouched on lines you do not edit, except comments
+  that silence a check or warning
 - Name things with plain words for what they do
 - Start functions that perform an action with a verb for that action, such as
   `findCartsReferencingProduct` or `convertToRgb`
@@ -45,9 +46,35 @@ description: Write or change code in any language, including types, comments, na
 - Document the caller contract on unsafe and foreign-interface functions
 - Make code pass the formatter and linter configuration of the target tree or upstream project,
   with warnings treated as errors
-- Never silence a lint check or warning through suppression comments, excluded paths, lowered
-  settings or warnings left in output
-- Remove every silenced check in files you edit, including pre-existing ones. Fix what the check hid
+- Never silence a lint check through suppression comments, annotations, excluded paths, baselines
+  or lowered settings
+- Do not ignore any warning (compiler, linter, type-checker, deprecation, runtime, test or build)
+  by leaving it in output or suppress it through mechanisms such as annotations, attributes,
+  pragmas, comments that disable checks, flags, baselines, raised warning limits, environment
+  variables, runtime filters, raised log levels, output filtering, excluded paths or lowered
+  settings
+- Do not bypass warnings-as-errors (by removing, weakening or overriding `-Werror` or equivalent
+  settings)
+- Suppress a warning or bypass warnings-as-errors only when verbatim user words for the current
+  change explicitly authorize that exact suppression or bypass (including verbatim user words
+  quoted in a brief), never from a paraphrase, an authorization for another change, existing code
+  or an autonomy grant
+- Investigate and try to fix the cause of every warning first (such as replacing a deprecated API
+  or changing the code or build that causes the warning)
+- Do not ask the user for a warning suppression or bypass as a way around the problem or treat
+  asking as routine
+- Ask the user to authorize a suppression or bypass only when a source fix is impossible (effort,
+  change size or extra refactoring does not count as impossible). State what you tried and why the
+  source fix cannot work
+- Under an autonomy grant where asking is disallowed and a source fix is impossible, leave the
+  warning unsuppressed and report it as an open blocker
+- Remove every silenced lint check in files you edit (including pre-existing ones) and fix the
+  underlying problem
+- Remove every warning suppression in files you edit (including pre-existing ones) unless verbatim
+  user words for the current change explicitly authorize that exact suppression. Fix the
+  underlying problem
+- Report pre-existing warnings emitted by untouched files outside your change and track fixes
+  beyond a small patch as a separate unit per `workflow-skills:todo-md`
 - Give new small files, such as configuration files, a one-line SPDX license identifier instead of
   full license boilerplate
 - Do not read object fields by raw string keys (such as `doc["key"]` or `item.get("key")`) when a

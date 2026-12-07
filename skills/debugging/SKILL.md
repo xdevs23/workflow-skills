@@ -7,6 +7,10 @@ description: Find and fix the cause of a bug, failing build, check, test or runt
 - Stop at a roadblock. Draw a decision per `workflow-skills:visual-decisions`, including the
   condition that removes the workaround, before adding any workaround or compatibility shim
 - Remove a workaround once that condition is met
+- Apply the warning and warnings-as-errors rules in `workflow-skills:writing-code` when a warning
+  fails a build, check or test
+- Draw a decision per `workflow-skills:visual-decisions` stating what you tried and why the source
+  fix cannot work before asking the user to authorize a warning suppression or bypass
 - When something fails or hits a limit, first question whether the design is right, including
   pre-existing code
 - Counts far above what the job requires (opened files, loaded modules, sent queries, read rows)

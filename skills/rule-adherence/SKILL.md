@@ -22,9 +22,15 @@ producing the forbidden result anyway.
   returning untyped values or type parameters used as unchecked casts
 - Report widened types that stop rejecting invalid values: enum fields turned into plain strings,
   required fields made optional or records turned into maps
-- Report every silenced check in edited files (including pre-existing ones): suppression comments,
-  excluded files or folders, disabled or lowered lint/compiler settings, unresolved warnings or
+- Report every silenced lint check in edited files (including pre-existing ones): suppression
+  comments, annotations, excluded files or folders, baselines, disabled or lowered lint settings or
   skipped tests required to run
+- Report every ignored or suppressed warning or warnings-as-errors bypass in edited files
+  (including pre-existing ones): suppression annotations, attributes, pragmas or comments,
+  warning-disabling flags, removed or overridden warnings-as-errors settings (such as `-Werror`),
+  lint baselines, raised warning limits, environment variables, runtime filters, output filtering,
+  deprecation wrappers or reflection hiding deprecated calls, or unresolved warnings. Omit only a
+  suppression or bypass explicitly authorized by verbatim user words for the current change
 - Report swallowed errors disguised in new forms: empty catch blocks changed to log-only catches or
   catches returning default values
 - Report tests updated only to match a changed shipped value that the test merely restated
