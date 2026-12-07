@@ -212,9 +212,9 @@ description: Write or change code in any language, including types, comments, na
   give callers an explicit override
 - Let checks distinguish "the value is wrong" from "could not tell" with an explicit status that
   overrides the exit code
-- Use, handle or propagate every returned value, including errors. If part of a return value is
-  never needed, remove that part from the function. For external calls, bind unused parts to a name
-  explaining why they are unused
+- Use, handle or propagate every returned value, including errors and results of external calls.
+  Never discard a value or bind it to a name that is never read
+- If part of a return value is never needed, remove that part from the function
 - Return a boolean only for yes-or-no questions. Return optional or error when a value may not
   arrive. Return an enum with a variant per cause for multi-cause outcomes
 - Return each verdict together with the facts it was based on so each output surface (CLI, UI, API)
