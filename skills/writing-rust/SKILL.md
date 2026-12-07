@@ -64,7 +64,15 @@ description: Write or change Rust code
   (`spin = "=0.9.8"`) and every workspace crate as a `path` entry
 - Set version and edition once in `[workspace.package]` and inherit them and dependencies in member
   crates with `.workspace = true`
-- Put test-only features in dev-dependencies so they never compile into consumers
+- Enable test-only features of dependencies only in `[dev-dependencies]` so they never compile into
+  consumers
+- Write `cfg(test)` only on `#[cfg(test)] mod` declarations. Never write `cfg(test)`,
+  `cfg_attr(test, ...)` or `cfg!(test)` elsewhere in non-test code
+- Never add Cargo features for tests to a non-test crate
+- Mark crates of test support code as test crates in `[package.metadata]` and list them only in
+  `[dev-dependencies]`
+- Build the reachability check required by `workflow-skills:writing-tests` as a rustc driver that
+  reads MIR. The check then counts trait calls and calls through `dyn`
 - Model closed sets of domain values as `enum`
 - Give every fallible crate an error `enum` whose variants identify failing operations and wrap the
   underlying cause, implementing `std::error::Error` with that cause as `source()`

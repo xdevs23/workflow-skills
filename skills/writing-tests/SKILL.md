@@ -20,6 +20,18 @@ description: Write, change or delete tests, test doubles and fixtures
 - Run machine-specific module tests only on matching machines via build targets or CI config, never
   by skipping inside the test
 - Never ship test code. Shipped code must execute the same path whether tests exist or not
+- Write tests that fit the production code. Never change production code to make a test fit
+- Test through the API that production callers use. Never add test-only constructors, hooks, flags,
+  features, parameters or wider visibility to production code
+- Put test support code (fixtures, doubles, harnesses) in modules or packages marked as test-only.
+  Never let production code depend on them
+- Treat a function as a defect when tests call it and it is unreachable from production entry
+  points. Delete it and test through the production path instead
+- Give every project a static reachability check that follows calls from production entry points
+  (programs and public APIs) through the compiled code or syntax tree. Make it fail for every
+  function that is reachable only from tests
+- Run the application through real use cases with runtime coverage. Review the functions that a
+  run does not execute. Do not fail the run for them
 - Keep failure injection only in non-shipping artifacts and route it through real error handling
 - Run tests and probes on synthetic fixtures in throwaway locations, never on real user data or
   real data stores
