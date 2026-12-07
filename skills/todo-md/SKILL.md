@@ -119,6 +119,8 @@ Draft: .cache/specs/reaction-emoji.html
   task when workload allows, starting without asking and delivering separately
 - Record an active older-defect fix as an `IN PROGRESS` entry while running, adding it to
   `Builds on:` if the current unit depends on it
+- Report findings before editing code when the user asks for an audit or investigation instead of
+  starting the proactive fixes above
 
 # Requests to the user
 
