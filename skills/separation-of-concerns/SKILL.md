@@ -18,4 +18,3 @@ Review the change for separation of concerns only.
 - Report single-concern changes that require scattered edits across unrelated units
 - Report temporal decomposition: modules split by execution order (load, validate, transform, save)
   that repeat the same data shape and rules. Identify the module that should own that knowledge
-- Rank findings by how much each tangle will slow future changes

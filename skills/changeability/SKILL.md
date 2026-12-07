@@ -21,4 +21,3 @@ later.
 - Report added direct access by string key (such as `doc["key"]` or `item.get("key")`). Specify a
   typed model as the fix. A constant containing the key still counts as string access
 - Identify the smell in every finding
-- Rank findings by how likely each is to cause real maintenance cost later

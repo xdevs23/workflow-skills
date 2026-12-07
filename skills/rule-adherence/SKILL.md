@@ -22,5 +22,4 @@ producing the forbidden result anyway.
 - Report checks written so loosely that they allow the exact pattern they claim to catch
 - Report code-chosen limits presented as external system limits
 - Report redefined terms used to pass review, such as labeling an open decision "out of scope"
-- Mark every finding from this lens as a defect to fix before the change is done
 - Quote the defeated rule verbatim in every finding and specify the compliant shape

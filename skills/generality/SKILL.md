@@ -10,7 +10,7 @@ Review the change for smearing only.
 - Report general code referencing a specific case by value: module, provider, route, screen,
   config key, feature, customer, tenant or domain term (such as `if (route === '/invoices')` in a
   shared list component)
-- Report as `CRITICAL` any module defining a closed set belonging to another concept in any form
+- Report any module defining a closed set belonging to another concept in any form
   (such as `ROLES = ("user", "editor", "admin")` in a pricing module), even if the module uses that
   concept. Point to the concept module as the sole definition per `workflow-skills:writing-code`
 - Report general rules, skills or docs referencing a single language, tool or product when that

@@ -12,10 +12,9 @@ description: Review a change against every applicable rule
   deletion and prior contents), whether introduced by the change or pre-existing beside it. Include
   the code, exact rule, rule source and explanation. Never accept house style or earlier violations
   as an excuse
-- Grade every rule violation `CRITICAL`, never `nit`. Describe operational impact separately
 - Never invent stylistic preferences
 - Leave unrestricted critique and scope checks to other reviewers
 - Distinguish violations inside the change or affected code from adjacent pre-existing violations.
   Provide the required fix for each
-- Also report critical violations in existing files outside the change
+- Also report violations you find in existing files outside the change
 - List every rule file you read

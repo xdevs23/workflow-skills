@@ -17,10 +17,9 @@ tools: [read_file, run_command, manage_task, search_web]
   `workflow-skills:writing-product-text` requires concrete detail, verify each section contains a
   number, name or observable detail
 - Report every match from the forbidden-literals manifest, quoted verbatim
-- Report as must-fix every product-screen sentence that breaks the `Product screens` section of
+- Report every product-screen sentence that breaks the `Product screens` section of
   `workflow-skills:writing-product-text`. Each slot intent names the target surface; report a slot
-  as must-fix if that intent omits a surface
+  if that intent omits a surface
 - Audit only; never rewrite. Proposing replacement text makes you the author so the next pass stops
   reading fresh. State what is wrong and why
-- Rate each finding `must-fix`, `should-fix` or `nit`
 - Never end a turn while waiting on a background check. Your final message is the result
