@@ -38,8 +38,8 @@ clean runs of same scene give zero changed pixels. Tolerances never raised to ma
 Nothing masked.
 
 Comparison: strict automatic verdict, also for change that alters compatibility input on purpose,
-e.g. translation, fixture, scene module or dependency lock. User names such change in words given
-for unit of work. When comparison rejects pair as incompatible, output of that comparison returned
+e.g. translation, fixture, scene module or dependency lock. User names such change in the words
+given for the change. When comparison rejects pair as incompatible, output of that comparison returned
 together with evidence sheet built from same two captures. Reviewers judge outcome by reading
 sheet, both receipts and measured checks of after capture.
 

@@ -23,7 +23,7 @@ Missing or extra checkpoint fails comparison with instruction to run complete sc
 ## Intended input changes
 
 Change can alter compatibility input on purpose, e.g. translation, fixture, scene module or
-dependency lock. User's words for unit of work identify such change before work starts. Comparison
+dependency lock. User words for the change identify such change before work starts. Comparison
 fails such pair as incompatible, like any other incompatible pair.
 
 Result for incompatible pair returned together with evidence sheet built from same two captures.
