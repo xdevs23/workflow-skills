@@ -1,6 +1,7 @@
 # workflow-skills
 
-Claude Code plugin with skills and hooks for multi-agent engineering workflows.
+Skills, agents and a Claude Code hooks module for engineering workflows, packaged for Claude Code,
+Antigravity and Pi.
 
 ## Quickstart
 
@@ -20,6 +21,17 @@ agy plugin install https://github.com/xdevs23/workflow-skills
 Antigravity loads skills and agents for code, architecture, design, text, reviews, commits and pull
 requests. Hooks module and skills built on workflows, such as `workflow-skills:implement`, work in
 Claude Code only.
+
+### Pi
+
+```text
+pi install git:github.com/xdevs23/workflow-skills
+```
+
+Pi loads the skills for code, architecture, design, text, reviews, commits and pull requests from
+`pi/skills`, plus a subagent extension that loads and runs the agents in `pi/agents`. The Pi
+package does not include the skills built on workflows, the hooks module or the skills and agents
+that `tools/check-pi.ts` lists as left out. `pi/README.md` describes the package.
 
 ## Features
 

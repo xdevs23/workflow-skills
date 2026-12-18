@@ -1,0 +1,344 @@
+{
+  "claude-code/agents/designer.md": {
+    "hash": "e5165cb199cd1c087e1e6fdd924c4cc18af575e9",
+    "copies": [
+      "pi/agents/designer.md"
+    ]
+  },
+  "claude-code/agents/implementer.md": {
+    "hash": "2cd9518941cec47599beccf75e3d63bbf5f309f9",
+    "copies": [
+      "pi/agents/implementer.md"
+    ]
+  },
+  "claude-code/agents/reviewer-layer.md": {
+    "hash": "8f2b9c237c87c6ff6d75ad978e2769a34cebacb3",
+    "copies": [
+      "pi/agents/reviewer-layer.md"
+    ]
+  },
+  "claude-code/agents/reviewer-prose.md": {
+    "hash": "ac99355ab66e0d5a42c1c14ff18e4aeebdc49703",
+    "copies": [
+      "pi/agents/reviewer-prose.md"
+    ]
+  },
+  "claude-code/agents/reviewer-scope.md": {
+    "hash": "8f89c1ff6c44eb8b30e7c41211328609b530893d",
+    "copies": [
+      "pi/agents/reviewer-scope.md"
+    ]
+  },
+  "skills/abstraction-quality": {
+    "hash": "a7e7743b91b40fe4cb3018c6aac4d4e5a674c947",
+    "copies": [
+      "pi/skills/abstraction-quality"
+    ]
+  },
+  "skills/building-screens": {
+    "hash": "abb7641d588690c991e6414d5a5c0c45fdfb46c4",
+    "copies": [
+      "pi/skills/building-screens"
+    ]
+  },
+  "skills/changeability": {
+    "hash": "c9cc45bc9125e6e9b3b9d1b31c64471ccb36ddd9",
+    "copies": [
+      "pi/skills/changeability"
+    ]
+  },
+  "skills/changing-the-build": {
+    "hash": "c0f2a7bbd0d7435032abafdc7c0d6ffcaec2de02",
+    "copies": [
+      "pi/skills/changing-the-build"
+    ]
+  },
+  "skills/claim-accuracy": {
+    "hash": "331e2400e9a607023fc0b87df13b9c4891f57f05",
+    "copies": [
+      "pi/skills/claim-accuracy"
+    ]
+  },
+  "skills/code-cleanliness": {
+    "hash": "505081a7d14fcf749d8d20ed26cb31c124f4856a",
+    "copies": [
+      "pi/skills/code-cleanliness"
+    ]
+  },
+  "skills/commit-messages": {
+    "hash": "bf140479c594fd9bcffe378cd4aeb7a5d67699c3",
+    "copies": [
+      "pi/skills/commit-messages"
+    ]
+  },
+  "skills/completeness": {
+    "hash": "dc9c96f769d02e8fca0c8d58b6f25a57ef1b1148",
+    "copies": [
+      "pi/skills/completeness"
+    ]
+  },
+  "skills/copywriting": {
+    "hash": "5ed6cbb38ed5174bacdbae2d07ab8427974e1f75",
+    "copies": [
+      "pi/skills/copywriting"
+    ]
+  },
+  "skills/debugging": {
+    "hash": "cdbd8ebb8c57d840953371664d6231e9c8ffb916",
+    "copies": [
+      "pi/skills/debugging"
+    ]
+  },
+  "skills/derived-values": {
+    "hash": "40456caf738596415c8613566cdcd508e84959d5",
+    "copies": [
+      "pi/skills/derived-values"
+    ]
+  },
+  "skills/design": {
+    "hash": "dcb45225240e6b0a84d4e14140075f7b650e6bcb",
+    "copies": [
+      "pi/skills/design"
+    ]
+  },
+  "skills/design-drafts": {
+    "hash": "d9408a719c8a17f51cafce8b90c348a9af8a9f70",
+    "copies": [
+      "pi/skills/design-drafts"
+    ]
+  },
+  "skills/designing-architecture": {
+    "hash": "cd8eeda07e8a258ebc54c6e747a77fcbdec0b000",
+    "copies": [
+      "pi/skills/designing-architecture"
+    ]
+  },
+  "skills/domain-isolation": {
+    "hash": "f0ac3e0cb1158f3bf452ef1a08dc86a4418c2108",
+    "copies": [
+      "pi/skills/domain-isolation"
+    ]
+  },
+  "skills/duplicate-checker": {
+    "hash": "ae1d4b19f6d601cca3864402eb52fdb007a2b9b3",
+    "copies": [
+      "pi/skills/duplicate-checker"
+    ]
+  },
+  "skills/generality": {
+    "hash": "f059a4d3235686f8df1e6cdcbb81c4c8f61bdc00",
+    "copies": [
+      "pi/skills/generality"
+    ]
+  },
+  "skills/handling-errors": {
+    "hash": "5caa515947e6275eb8f93822abf42a0e22dd997b",
+    "copies": [
+      "pi/skills/handling-errors"
+    ]
+  },
+  "skills/hygiene": {
+    "hash": "785e6fdeef0c7775940bd8fa1b31754ec7096faa",
+    "copies": [
+      "pi/skills/hygiene"
+    ]
+  },
+  "skills/local-cache": {
+    "hash": "bcb6c1e2af8bee18185d750e4e216ff6b07b3839",
+    "copies": [
+      "pi/skills/local-cache"
+    ]
+  },
+  "skills/logical-units": {
+    "hash": "9cecc101016feebc05c5814eaa683354a155ac0d",
+    "copies": [
+      "pi/skills/logical-units"
+    ]
+  },
+  "skills/machine-resources": {
+    "hash": "7e7b8ef8ff959b0805177d06111b5bc09ec81250",
+    "copies": [
+      "pi/skills/verifying-work"
+    ]
+  },
+  "skills/pr-comment-replies": {
+    "hash": "1055f509dd6a4cec1e035ff2ae3f8f0e6b57a920",
+    "copies": [
+      "pi/skills/pr-comment-replies"
+    ]
+  },
+  "skills/project-rule-reader": {
+    "hash": "3293a8c49a5745f3e72a1a418db97168804ed874",
+    "copies": [
+      "pi/skills/project-rule-reader"
+    ]
+  },
+  "skills/pull-request": {
+    "hash": "19a271b36fbbea29e0eddcfd550e5a828adece8a",
+    "copies": [
+      "pi/skills/pull-request"
+    ]
+  },
+  "skills/quality": {
+    "hash": "c45419d282a29772047e7f6e5f883789177bf344",
+    "copies": [
+      "pi/skills/quality"
+    ]
+  },
+  "skills/reviewer-correctness": {
+    "hash": "ff97db51aa5660003f553bf6310a8fcc94d32b4d",
+    "copies": [
+      "pi/skills/reviewer-correctness"
+    ]
+  },
+  "skills/rule-adherence": {
+    "hash": "68edcea1c2ee5322d7a3d700a9fd3d1da497bef5",
+    "copies": [
+      "pi/skills/rule-adherence"
+    ]
+  },
+  "skills/runtime-cost": {
+    "hash": "3cdb96489f1f390fda56959f1d7f162bffa6ae80",
+    "copies": [
+      "pi/skills/runtime-cost"
+    ]
+  },
+  "skills/securing-access": {
+    "hash": "2ebb850e7ecf2deed59c973a2191930fa6d45831",
+    "copies": [
+      "pi/skills/securing-access"
+    ]
+  },
+  "skills/separation-of-concerns": {
+    "hash": "87380dca692b650e68b4db3092effbbd43097201",
+    "copies": [
+      "pi/skills/separation-of-concerns"
+    ]
+  },
+  "skills/storing-data": {
+    "hash": "25ce5ce315848fbbc4dc2662ee2dc9128184abe3",
+    "copies": [
+      "pi/skills/storing-data"
+    ]
+  },
+  "skills/test-separation": {
+    "hash": "278de549aab29117e095ac56fa617a61d69e39ea",
+    "copies": [
+      "pi/skills/test-separation"
+    ]
+  },
+  "skills/type-safety": {
+    "hash": "19f7bfd7217f162ec3a6a938d9ae49f793ac3b6e",
+    "copies": [
+      "pi/skills/type-safety"
+    ]
+  },
+  "skills/ui-design": {
+    "hash": "658d09fa0e1d830b08facc6f943a3f9cb9be82f9",
+    "copies": [
+      "pi/skills/ui-design"
+    ]
+  },
+  "skills/ux-design": {
+    "hash": "186a60250a17a59c4816d76dc2dcff3df096b754",
+    "copies": [
+      "pi/skills/ux-design"
+    ]
+  },
+  "skills/verifying-work": {
+    "hash": "abd3101e4d16ef96e3723f93833e758ad938540b",
+    "copies": [
+      "pi/skills/verifying-work"
+    ]
+  },
+  "skills/visual-decisions": {
+    "hash": "c318cffab30444c2d59c290821ce01b9824ec306",
+    "copies": [
+      "pi/skills/visual-decisions"
+    ]
+  },
+  "skills/visual-verification": {
+    "hash": "c6a30da1bff5a39d7e3e1ca6a23ec03bf477e2f3",
+    "copies": [
+      "pi/skills/visual-verification"
+    ]
+  },
+  "skills/web-design": {
+    "hash": "a40b2dc2fbcacd5e1e915b3058d37a2d79f63d5f",
+    "copies": [
+      "pi/skills/web-design"
+    ]
+  },
+  "skills/working-with-outside-systems": {
+    "hash": "89a023a89635e42b3a107e126e8433b9f29cd443",
+    "copies": [
+      "pi/skills/working-with-outside-systems"
+    ]
+  },
+  "skills/writing-c-cpp": {
+    "hash": "c7a7c14bf3b3588c9c1ab712d0038ee743c25841",
+    "copies": [
+      "pi/skills/writing-c-cpp"
+    ]
+  },
+  "skills/writing-code": {
+    "hash": "83d6ba7ebafa959d75727e93977e159b93463551",
+    "copies": [
+      "pi/skills/writing-code"
+    ]
+  },
+  "skills/writing-go": {
+    "hash": "96c44dcb73a1e4502ad2f78e266f60ab2f622573",
+    "copies": [
+      "pi/skills/writing-go"
+    ]
+  },
+  "skills/writing-java": {
+    "hash": "6e99266b5076195db9c4b29d46515aa0d79e907f",
+    "copies": [
+      "pi/skills/writing-java"
+    ]
+  },
+  "skills/writing-kotlin": {
+    "hash": "f7f3ab96b381d480ead2d4cbc430d8cf3b00b865",
+    "copies": [
+      "pi/skills/writing-kotlin"
+    ]
+  },
+  "skills/writing-nix": {
+    "hash": "7defa8c0dce6eb3b9d90ca87682387857b907ad2",
+    "copies": [
+      "pi/skills/writing-nix"
+    ]
+  },
+  "skills/writing-product-text": {
+    "hash": "cb9d783fa9947e7aceb01ab3e8e7b6d6f9d416c4",
+    "copies": [
+      "pi/skills/writing-product-text"
+    ]
+  },
+  "skills/writing-python": {
+    "hash": "df26453523e7ed0d0f17add2615ba246cb9d9b4d",
+    "copies": [
+      "pi/skills/writing-python"
+    ]
+  },
+  "skills/writing-rust": {
+    "hash": "0fbdfdc298087dcadc2b8b4d007e629ee7aaf778",
+    "copies": [
+      "pi/skills/writing-rust"
+    ]
+  },
+  "skills/writing-tests": {
+    "hash": "553b7799b4f3dfe9db40e5d3ff478d10bec3b4ca",
+    "copies": [
+      "pi/skills/writing-tests"
+    ]
+  },
+  "skills/writing-typescript": {
+    "hash": "5a7b1c108591262895917b38837303d70adb7125",
+    "copies": [
+      "pi/skills/writing-typescript"
+    ]
+  }
+}
